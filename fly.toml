@@ -3,10 +3,14 @@ primary_region = 'iad'
 swap_size_mb = 512
 
 [build]
-
 [env]
   SPRING_PROFILES_ACTIVE = 'prod'
   TZ = 'Asia/Jakarta'
+
+[[mounts]]
+  source = 'presensi_data'
+  destination = '/app/storage'
+  initial_size = '1gb'
 
 [http_service]
   internal_port = 8080
@@ -19,14 +23,10 @@ swap_size_mb = 512
   [[http_service.checks]]
     grace_period = '60s'
     interval = '30s'
-    method = 'GET'
     timeout = '5s'
+    grace_period = '45s'
+    method = 'GET'
     path = '/login'
-
-[[mounts]]
-  source = 'presensi_data'
-  destination = '/app/storage'
-  initial_size = '1gb'
 
 [[vm]]
   memory = '512mb'
