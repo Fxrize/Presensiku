@@ -1,0 +1,74 @@
+<!DOCTYPE html>
+<html lang="id" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Masuk')}"></head>
+<body class="theme-light" style="display:flex;align-items:center;justify-content:center;min-height:100vh;padding:20px">
+  <main style="width:100%;max-width:920px;display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:24px;align-items:stretch">
+    <!-- Panel Kiri: Identitas Plum -->
+    <section class="surface-card" style="background-color:#4E437D;color:#FFFFFF;padding:32px;display:flex;flex-direction:column;justify-content:space-between;border-color:transparent">
+      <div>
+        <div style="display:flex;align-items:center;gap:12px;margin-bottom:24px">
+          <th:block th:replace="~{fragments/layout :: logoSvg(44, 'rgba(255,255,255,0.16)', '#4E437D')}"></th:block>
+          <div>
+            <div style="font-size:20px;font-weight:800">PresensiKaryawan</div>
+            <div style="font-size:12px;opacity:0.85">Portal Absensi &amp; Cuti Terpadu</div>
+          </div>
+        </div>
+        <h1 style="margin:0 0 12px;font-size:24px;line-height:1.3">Catat kehadiran harian dengan cepat dan akurat</h1>
+        <p style="margin:0;font-size:13px;opacity:0.9;line-height:1.6">
+          Mendukung verifikasi lokasi GPS kantor, pemindaian kode QR dinamis, pengajuan kerja WFH, serta persetujuan cuti dan rekap laporan bulanan.
+        </p>
+      </div>
+
+      <div style="margin-top:28px;padding-top:20px;border-top:1px solid rgba(255,255,255,0.2)">
+        <div style="font-size:12px;font-weight:700;margin-bottom:10px">Masuk Cepat Akun Demo (1 Klik):</div>
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px">
+          <button type="button" class="btn demo-login-btn" data-email="admin@presensi.id"
+                  style="background:#FFFFFF;color:#4E437D;font-size:12px">
+            Admin HR
+          </button>
+          <button type="button" class="btn demo-login-btn" data-email="tetap@presensi.id"
+                  style="background:#15803D;color:#FFFFFF;font-size:12px">
+            Karyawan Tetap
+          </button>
+          <button type="button" class="btn demo-login-btn" data-email="kontrak@presensi.id"
+                  style="background:rgba(255,255,255,0.18);color:#FFFFFF;font-size:12px;border-color:rgba(255,255,255,0.3)">
+            Karyawan Kontrak
+          </button>
+          <button type="button" class="btn demo-login-btn" data-email="magang@presensi.id"
+                  style="background:#F5B400;color:#1E1B4B;font-size:12px">
+            Karyawan Magang
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- Panel Kanan: Form Login -->
+    <section class="surface-card" style="padding:32px;display:flex;flex-direction:column;justify-content:center">
+      <h2 style="margin:0 0 6px;font-size:20px;font-weight:800">Masuk ke Akun Anda</h2>
+      <p style="margin:0 0 20px;font-size:13px;color:var(--text-secondary)">Gunakan email perusahaan dan kata sandi Anda (sandi demo: <code>password123</code>).</p>
+
+      <div th:if="${param.error}" class="alert alert-error" style="margin-bottom:16px" role="alert">
+        Email atau kata sandi tidak sesuai, atau akun sedang dinonaktifkan.
+      </div>
+      <div th:if="${param.logout}" class="alert alert-success" style="margin-bottom:16px" role="status">
+        Anda telah keluar dari sistem.
+      </div>
+
+      <form id="login-form" th:action="@{/login}" method="post" style="display:flex;flex-direction:column;gap:16px">
+        <div>
+          <label for="username" class="form-label">Email Karyawan</label>
+          <input id="username" name="username" type="email" required placeholder="nama@presensi.id" class="form-control" />
+        </div>
+        <div>
+          <label for="password" class="form-label">Kata Sandi</label>
+          <input id="password" name="password" type="password" required placeholder="Masukkan kata sandi" class="form-control" />
+        </div>
+        <button type="submit" class="btn btn-primary btn-full" style="min-height:48px;font-size:14px">
+          Masuk Sekarang
+        </button>
+      </form>
+    </section>
+  </main>
+  <script defer th:src="@{/js/app.js}"></script>
+</body>
+</html>

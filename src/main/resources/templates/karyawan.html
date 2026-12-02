@@ -1,0 +1,223 @@
+<!DOCTYPE html>
+<html lang="id" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Data Karyawan')}"></head>
+<body class="theme-light">
+<th:block th:replace="~{fragments/layout :: shellTop('Manajemen Karyawan & Log Presensi', 'Kelola data staf, jadwal shift, dan koreksi absensi', 'karyawan')}"></th:block>
+
+<div class="grid-2col">
+  <!-- Tambah Karyawan Baru -->
+  <section class="surface-card card-pad">
+    <h2 style="margin:0 0 14px;font-size:16px;font-weight:700">Tambah Karyawan Baru</h2>
+    <form th:action="@{/karyawan/tambah}" method="post" style="display:flex;flex-direction:column;gap:12px">
+      <div class="grid-2col" style="gap:10px">
+        <div>
+          <label for="add-tipe" class="form-label">Status Kerja</label>
+          <select id="add-tipe" name="tipeKaryawan" class="form-control">
+            <option value="TETAP">Karyawan Tetap</option>
+            <option value="KONTRAK">Karyawan Kontrak</option>
+            <option value="MAGANG">Karyawan Magang</option>
+          </select>
+        </div>
+        <div>
+          <label for="add-nip" class="form-label">NIP</label>
+          <input id="add-nip" name="nip" type="text" required placeholder="EMP-007" class="form-control" />
+        </div>
+      </div>
+
+      <div class="grid-2col" style="gap:10px">
+        <div>
+          <label for="add-nama" class="form-label">Nama Lengkap</label>
+          <input id="add-nama" name="nama" type="text" required placeholder="Nama karyawan" class="form-control" />
+        </div>
+        <div>
+          <label for="add-email" class="form-label">Email</label>
+          <input id="add-email" name="email" type="email" required placeholder="nama@presensi.id" class="form-control" />
+        </div>
+      </div>
+
+      <div class="grid-2col" style="gap:10px">
+        <div>
+          <label for="add-dept" class="form-label">Departemen</label>
+          <input id="add-dept" name="departemen" type="text" required placeholder="Engineering" class="form-control" />
+        </div>
+        <div>
+          <label for="add-jabatan" class="form-label">Jabatan</label>
+          <input id="add-jabatan" name="jabatan" type="text" required placeholder="Software Engineer" class="form-control" />
+        </div>
+      </div>
+
+      <div class="grid-3col" style="gap:10px">
+        <div>
+          <label for="add-shift" class="form-label">Jadwal Shift</label>
+          <select id="add-shift" name="tipeShift" class="form-control">
+            <option th:each="s : ${shiftList}" th:value="${s.name()}" th:text="${s.label}">Shift Reguler</option>
+          </select>
+        </div>
+        <div>
+          <label for="add-role" class="form-label">Hak Akses</label>
+          <select id="add-role" name="role" class="form-control">
+            <option th:each="r : ${roleList}" th:value="${r.name()}" th:text="${r.label}">Karyawan</option>
+          </select>
+        </div>
+        <div>
+          <label for="add-pass" class="form-label">Kata Sandi Awal</label>
+          <input id="add-pass" name="password" type="text" value="password123" class="form-control" />
+        </div>
+      </div>
+
+      <button type="submit" class="btn btn-primary">Simpan Karyawan</button>
+    </form>
+  </section>
+
+  <!-- Koreksi Presensi Manual oleh Admin -->
+  <section class="surface-card card-pad">
+    <h2 style="margin:0 0 14px;font-size:16px;font-weight:700">Koreksi Presensi Manual</h2>
+    <form th:action="@{/karyawan/koreksi-presensi}" method="post" style="display:flex;flex-direction:column;gap:12px">
+      <div class="grid-2col" style="gap:10px">
+        <div>
+          <label for="kor-karyawan" class="form-label">Pilih Karyawan</label>
+          <select id="kor-karyawan" name="karyawanId" class="form-control">
+            <option th:each="k : ${daftarKaryawan}" th:value="${k.id}" th:text="${k.nama} + ' (' + ${k.nip} + ')'">Karyawan</option>
+          </select>
+        </div>
+        <div>
+          <label for="kor-tanggal" class="form-label">Tanggal</label>
+          <input id="kor-tanggal" name="tanggal" type="date" required th:value="${tanggalLog}" class="form-control" />
+        </div>
+      </div>
+
+      <div class="grid-3col" style="gap:10px">
+        <div>
+          <label for="kor-masuk" class="form-label">Jam Masuk</label>
+          <input id="kor-masuk" name="jamMasuk" type="time" required value="08:00" class="form-control" />
+        </div>
+        <div>
+          <label for="kor-pulang" class="form-label">Jam Pulang</label>
+          <input id="kor-pulang" name="jamPulang" type="time" value="17:00" class="form-control" />
+        </div>
+        <div>
+          <label for="kor-status" class="form-label">Status</label>
+          <select id="kor-status" name="status" class="form-control">
+            <option th:each="st : ${statusKehadiranList}" th:value="${st.name()}" th:text="${st.label}">Hadir</option>
+          </select>
+        </div>
+      </div>
+
+      <div>
+        <label for="kor-alasan" class="form-label">Alasan Koreksi (Tercatat di Log Audit)</label>
+        <input id="kor-alasan" name="alasan" type="text" required minlength="5" placeholder="Contoh: Perbaikan kendala jaringan saat Check-In" class="form-control" />
+      </div>
+
+      <button type="submit" class="btn btn-emerald">Simpan Koreksi Presensi</button>
+    </form>
+  </section>
+</div>
+
+<!-- Direktori Karyawan -->
+<section class="surface-card card-pad">
+  <div style="display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:12px;margin-bottom:14px">
+    <h2 style="margin:0;font-size:16px;font-weight:700">Direktori Karyawan</h2>
+    <form th:action="@{/karyawan}" method="get" style="display:flex;flex-wrap:wrap;gap:8px">
+      <label for="dir-q" class="sr-only">Cari karyawan</label>
+      <input id="dir-q" name="q" type="search" th:value="${q}" placeholder="Cari nama atau NIP..." class="form-control" style="width:200px" />
+      <label for="dir-tipe" class="sr-only">Filter status kerja</label>
+      <select id="dir-tipe" name="tipe" class="form-control" style="width:auto">
+        <option value="">Semua Status Kerja</option>
+        <option value="TETAP" th:selected="${tipeFilter == 'TETAP'}">Karyawan Tetap</option>
+        <option value="KONTRAK" th:selected="${tipeFilter == 'KONTRAK'}">Karyawan Kontrak</option>
+        <option value="MAGANG" th:selected="${tipeFilter == 'MAGANG'}">Karyawan Magang</option>
+      </select>
+      <button type="submit" class="btn btn-primary">Filter</button>
+    </form>
+  </div>
+
+  <div class="table-wrap">
+    <table class="data-table">
+      <thead>
+        <tr>
+          <th>Karyawan</th>
+          <th>NIP</th>
+          <th>Status Kerja</th>
+          <th>Departemen</th>
+          <th>Jadwal Shift</th>
+          <th>Sisa Cuti</th>
+          <th>Akun</th>
+          <th>Aksi</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr th:each="k : ${daftarKaryawan}">
+          <td>
+            <div style="display:flex;align-items:center;gap:10px">
+              <span class="avatar-circle avatar-36">
+                <th:block th:replace="~{fragments/layout :: avatarVisual(${k.avatarKey}, ${k.fotoProfilPath}, ${k.nama})}"></th:block>
+              </span>
+              <div>
+                <div style="font-weight:700" th:text="${k.nama}">Nama</div>
+                <div style="font-size:11px;color:var(--text-secondary)" th:text="${k.email}">email</div>
+              </div>
+            </div>
+          </td>
+          <td class="tabular-nums" th:text="${k.nip}">EMP-001</td>
+          <td>
+            <span class="badge"
+                  th:classappend="${k.kodeTipe == 'TETAP'} ? ' badge-hadir' : (${k.kodeTipe == 'KONTRAK'} ? ' badge-plum' : ' badge-gold')"
+                  th:text="${k.labelStatusKerja}">Karyawan Tetap</span>
+          </td>
+          <td th:text="${k.departemen}">Engineering</td>
+          <td th:text="${k.tipeShift.label}">Shift Reguler</td>
+          <td class="tabular-nums" th:text="${k.sisaCuti} + ' hari'">12 hari</td>
+          <td>
+            <span class="badge" th:classappend="${k.aktif} ? ' badge-hadir' : ' badge-cuti'"
+                  th:text="${k.aktif ? 'Aktif' : 'Nonaktif'}">Aktif</span>
+          </td>
+          <td>
+            <form th:action="@{/karyawan/{id}/toggle-aktif(id=${k.id})}" method="post">
+              <button type="submit" class="btn btn-muted" style="min-height:36px;padding:6px 12px;font-size:12px"
+                      th:text="${k.aktif ? 'Nonaktifkan' : 'Aktifkan'}">Ubah</button>
+            </form>
+          </td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+</section>
+
+<!-- Log Presensi Harian -->
+<section class="surface-card card-pad">
+  <h2 style="margin:0 0 14px;font-size:16px;font-weight:700" th:text="'Log Presensi Tanggal ' + ${#temporals.format(tanggalLog, 'dd MMM yyyy')}">Log Presensi</h2>
+  <div th:if="${#lists.isEmpty(logPresensi)}" class="surface-muted" style="padding:18px;text-align:center;font-size:13px">
+    Belum ada log presensi pada tanggal dan filter ini.
+  </div>
+  <div th:if="${!#lists.isEmpty(logPresensi)}" class="table-wrap">
+    <table class="data-table">
+      <thead>
+        <tr>
+          <th>Karyawan</th>
+          <th>Status Kerja</th>
+          <th>Metode</th>
+          <th>Jam Masuk</th>
+          <th>Jam Pulang</th>
+          <th>Status</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr th:each="p : ${logPresensi}">
+          <td th:text="${p.karyawan.nama}">Nama</td>
+          <td th:text="${p.karyawan.labelStatusKerja}">Tetap</td>
+          <td th:text="${p.metode.label}">Lokasi GPS</td>
+          <td class="tabular-nums" th:text="${p.waktuMasuk != null ? #temporals.format(p.waktuMasuk, 'HH:mm') : '-'}">08:00</td>
+          <td class="tabular-nums" th:text="${p.waktuPulang != null ? #temporals.format(p.waktuPulang, 'HH:mm') : '-'}">17:00</td>
+          <td>
+            <span class="badge"
+                  th:classappend="${p.status.name() == 'HADIR'} ? ' badge-hadir' : (${p.status.name() == 'TERLAMBAT'} ? ' badge-terlambat' : ' badge-cuti')"
+                  th:text="${p.status.label}">Hadir</span>
+          </td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+</section>
+
+<th:block th:replace="~{fragments/layout :: shellBottom}"></th:block>
+</html>

@@ -1,0 +1,219 @@
+<!DOCTYPE html>
+<html lang="id" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Presensi Harian')}"></head>
+<body class="theme-light">
+<th:block th:replace="~{fragments/layout :: shellTop('Presensi Harian', ${currentUser.nama} + ' - ' + ${currentUser.tipeShift.label}, 'presensi')}"></th:block>
+
+<div class="grid-asymmetric">
+  <!-- Kolom Kiri: Widget Check-In / Check-Out -->
+  <section class="surface-card card-pad" style="display:flex;flex-direction:column;gap:20px">
+    <div style="display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:12px">
+      <div>
+        <h2 style="margin:0 0 6px;font-size:16px;font-weight:700">Jam Kehadiran</h2>
+        <div style="display:flex;align-items:center;gap:12px">
+          <span id="live-clock" class="tabular-nums" style="font-size:34px;font-weight:800;line-height:1.1">08:00:00</span>
+          <button id="pause-clock-btn" type="button" class="btn btn-muted" style="min-height:38px;padding:6px 12px;font-size:12px">Jeda Jam</button>
+        </div>
+      </div>
+      <div class="surface-muted" style="padding:10px 14px;font-size:12px;font-weight:700" th:text="${currentUser.tipeShift.label}">
+        Shift Reguler
+      </div>
+    </div>
+
+    <!-- Sudah Check-In Hari Ini -->
+    <div th:if="${presensiHariIni != null}" class="surface-muted" style="padding:18px;display:flex;flex-direction:column;gap:14px">
+      <div style="display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px">
+        <div>
+          <div style="font-size:12px;color:var(--text-secondary)">Status Presensi Hari Ini</div>
+          <div style="font-size:16px;font-weight:800;margin-top:2px" th:text="${presensiHariIni.metode.label}">Lokasi GPS</div>
+        </div>
+        <span class="badge"
+              th:classappend="${presensiHariIni.status.name() == 'HADIR'} ? ' badge-hadir' : (${presensiHariIni.status.name() == 'TERLAMBAT'} ? ' badge-terlambat' : ' badge-cuti')"
+              th:text="${presensiHariIni.status.label}">Hadir</span>
+      </div>
+
+      <div class="grid-2col" style="gap:10px">
+        <div class="surface-card" style="padding:12px">
+          <div style="font-size:11px;color:var(--text-secondary)">Jam Masuk</div>
+          <div class="tabular-nums" style="font-size:18px;font-weight:800"
+               th:text="${presensiHariIni.waktuMasuk != null ? #temporals.format(presensiHariIni.waktuMasuk, 'HH:mm:ss') : '-'}">07:55:00</div>
+        </div>
+        <div class="surface-card" style="padding:12px">
+          <div style="font-size:11px;color:var(--text-secondary)">Jam Pulang</div>
+          <div class="tabular-nums" style="font-size:18px;font-weight:800"
+               th:text="${presensiHariIni.waktuPulang != null ? #temporals.format(presensiHariIni.waktuPulang, 'HH:mm:ss') : 'Belum Check-Out'}">Belum</div>
+        </div>
+      </div>
+
+      <form th:if="${presensiHariIni.waktuMasuk != null and presensiHariIni.waktuPulang == null}"
+            th:action="@{/presensi/check-out}" method="post">
+        <button type="submit" class="btn btn-danger btn-full" style="min-height:48px;font-size:14px">
+          Check-Out Sekarang
+        </button>
+      </form>
+      <div th:if="${presensiHariIni.waktuPulang != null}" class="alert alert-success">
+        <span>Presensi masuk dan pulang hari ini sudah lengkap.</span>
+      </div>
+    </div>
+
+    <!-- Form Check-In (Jika belum absen hari ini) -->
+    <form th:if="${presensiHariIni == null}" th:action="@{/presensi/check-in}" method="post" style="display:flex;flex-direction:column;gap:16px">
+      <input id="metode-input" type="hidden" name="metode" value="GPS" />
+
+      <div>
+        <div class="form-label">Metode Presensi</div>
+        <div class="tab-group" role="tablist" aria-label="Pilih metode presensi">
+          <button type="button" role="tab" aria-selected="true" data-method="GPS" class="tab-btn active">Lokasi GPS</button>
+          <button type="button" role="tab" aria-selected="false" data-method="QR" class="tab-btn">Kode QR</button>
+          <button type="button" role="tab" aria-selected="false" data-method="WFH" class="tab-btn">WFH</button>
+        </div>
+      </div>
+
+      <!-- Panel GPS -->
+      <div id="panel-GPS" style="display:flex;flex-direction:column;gap:12px">
+        <div style="display:flex;flex-wrap:wrap;gap:8px">
+          <button id="gps-in-btn" type="button" class="btn badge-hadir"
+                  th:attr="data-lat=${kantor.latitude},data-lon=${kantor.longitude}"
+                  style="min-height:40px;font-size:12px">
+            Simulasi Dalam Radius
+          </button>
+          <button id="gps-out-btn" type="button" class="btn btn-muted"
+                  th:attr="data-lat=${kantor.latitude},data-lon=${kantor.longitude}"
+                  style="min-height:40px;font-size:12px">
+            Simulasi Luar Radius
+          </button>
+          <button id="gps-browser-btn" type="button" class="btn btn-muted" style="min-height:40px;font-size:12px">
+            Deteksi GPS Perangkat
+          </button>
+        </div>
+
+        <div class="surface-muted" style="padding:12px">
+          <svg viewBox="0 0 400 130" width="100%" height="130" style="border-radius:10px;background:#E9ECEF;display:block" role="img" aria-label="Peta radius kantor">
+            <path d="M0 40 L400 95 M120 0 L90 130 M280 0 L310 130" stroke="#CBD5E1" stroke-width="8" />
+            <circle cx="200" cy="65" r="46" fill="rgba(21,128,61,0.18)" stroke="#15803D" stroke-width="2" />
+            <circle id="gps-user-dot" cx="212" cy="58" r="8" fill="#4E437D" stroke="#FFFFFF" stroke-width="2.5" />
+            <circle cx="200" cy="65" r="5" fill="#15803D" />
+          </svg>
+          <p id="gps-status-text" style="margin:10px 0 0;font-size:12px;font-weight:700;color:#15803D"
+             th:text="'Titik kantor: ' + ${kantor.namaKantor} + ' (Radius maks. ' + ${kantor.radiusMeter} + 'm)'">
+            Titik kantor
+          </p>
+        </div>
+
+        <div class="grid-2col" style="gap:10px">
+          <div>
+            <label for="lat-input" class="form-label">Latitude</label>
+            <input id="lat-input" name="latitude" type="text" class="form-control tabular-nums" th:value="${kantor.latitude}" />
+          </div>
+          <div>
+            <label for="lon-input" class="form-label">Longitude</label>
+            <input id="lon-input" name="longitude" type="text" class="form-control tabular-nums" th:value="${kantor.longitude}" />
+          </div>
+        </div>
+      </div>
+
+      <!-- Panel QR -->
+      <div id="panel-QR" class="surface-muted hidden" style="padding:16px;display:flex;flex-direction:column;gap:12px">
+        <div style="display:flex;flex-wrap:wrap;align-items:center;gap:16px">
+          <img id="qr-image" th:src="${qrInfo.qrImageBase64}" alt="Kode QR Presensi Aktif"
+               width="112" height="112" style="background:#FFFFFF;padding:6px;border-radius:10px;border:1px solid var(--border-subtle)" />
+          <div style="display:flex;flex-direction:column;gap:8px">
+            <div style="font-size:12px;color:var(--text-secondary)">Kode QR Aktif (berubah tiap 60 detik):</div>
+            <div style="display:flex;align-items:center;gap:8px">
+              <strong id="qr-token-text" class="badge badge-plum tabular-nums" style="font-size:15px" th:text="${qrInfo.token}">PK-0000</strong>
+              <span id="qr-countdown" class="tabular-nums" style="font-size:12px;color:var(--text-secondary)" th:text="${qrInfo.sisaDetik} + ' detik'">60 detik</span>
+            </div>
+            <button id="qr-copy-btn" type="button" class="btn btn-primary" style="min-height:38px;padding:6px 12px;font-size:12px">
+              Isi Otomatis Kode Ini
+            </button>
+          </div>
+        </div>
+        <div>
+          <label for="qr-token-input" class="form-label">Masukkan Kode QR</label>
+          <input id="qr-token-input" name="qrToken" type="text" placeholder="Contoh: PK-1234" class="form-control" />
+        </div>
+      </div>
+
+      <!-- Panel WFH -->
+      <div id="panel-WFH" class="surface-muted hidden" style="padding:16px;display:flex;flex-direction:column;gap:10px">
+        <div th:if="${!currentUser.bolehWfh()}" class="alert alert-error">
+          <span>Status kerja Anda (<strong th:text="${currentUser.labelStatusKerja}">Magang</strong>) mewajibkan kehadiran di kantor (tidak tersedia untuk WFH).</span>
+        </div>
+        <div>
+          <label for="wfh-catatan" class="form-label">Rencana Kerja Harian (WFH)</label>
+          <textarea id="wfh-catatan" name="catatan" class="form-control" placeholder="Tuliskan pekerjaan utama Anda hari ini..."></textarea>
+        </div>
+      </div>
+
+      <button type="submit" class="btn btn-emerald btn-full" style="min-height:48px;font-size:14px">
+        Check-In Sekarang
+      </button>
+    </form>
+  </section>
+
+  <!-- Kolom Kanan: Status Karyawan & Riwayat -->
+  <div style="display:flex;flex-direction:column;gap:20px">
+    <section class="surface-card card-pad"
+             th:style="'border-left:4px solid ' + ${currentUser.warnaStatus}">
+      <div style="display:flex;align-items:center;gap:12px;margin-bottom:14px">
+        <span class="avatar-circle avatar-48">
+          <th:block th:replace="~{fragments/layout :: avatarVisual(${currentUser.avatarKey}, ${currentUser.fotoProfilPath}, ${currentUser.nama})}"></th:block>
+        </span>
+        <div>
+          <div style="font-size:12px;color:var(--text-secondary)">Status &amp; Hak Karyawan</div>
+          <div style="font-size:16px;font-weight:800" th:text="${currentUser.labelStatusKerja}">Karyawan Tetap</div>
+        </div>
+      </div>
+      <div style="display:flex;flex-direction:column;gap:8px;font-size:13px">
+        <div style="display:flex;justify-content:space-between;padding-bottom:8px;border-bottom:1px solid var(--border-subtle)">
+          <span style="color:var(--text-secondary)">Hak WFH</span>
+          <strong th:text="${currentUser.bolehWfh() ? 'Diizinkan' : 'Wajib WFO'}">Diizinkan</strong>
+        </div>
+        <div style="display:flex;justify-content:space-between;padding-bottom:8px;border-bottom:1px solid var(--border-subtle)">
+          <span style="color:var(--text-secondary)">Sisa Cuti</span>
+          <strong th:text="${currentUser.sisaCuti} + ' hari'">12 hari</strong>
+        </div>
+        <div style="display:flex;justify-content:space-between">
+          <span style="color:var(--text-secondary)">Kebijakan Tunjangan</span>
+          <strong th:text="${currentUser.deskripsiTunjangan}">Penuh</strong>
+        </div>
+      </div>
+    </section>
+
+    <section class="surface-card card-pad">
+      <h2 style="margin:0 0 12px;font-size:15px;font-weight:700">Riwayat Presensi Saya</h2>
+      <div th:if="${#lists.isEmpty(riwayatSaya)}" class="surface-muted" style="padding:16px;text-align:center;font-size:13px">
+        Belum ada riwayat presensi tercatat.
+      </div>
+      <div th:if="${!#lists.isEmpty(riwayatSaya)}" class="table-wrap">
+        <table class="data-table">
+          <thead>
+            <tr>
+              <th>Tanggal</th>
+              <th>Metode</th>
+              <th>Masuk</th>
+              <th>Pulang</th>
+              <th>Status</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr th:each="r : ${riwayatSaya}">
+              <td class="tabular-nums" th:text="${#temporals.format(r.tanggal, 'dd MMM')}">01 Des</td>
+              <td th:text="${r.metode.label}">Lokasi GPS</td>
+              <td class="tabular-nums" th:text="${r.waktuMasuk != null ? #temporals.format(r.waktuMasuk, 'HH:mm') : '-'}">08:00</td>
+              <td class="tabular-nums" th:text="${r.waktuPulang != null ? #temporals.format(r.waktuPulang, 'HH:mm') : '-'}">17:00</td>
+              <td>
+                <span class="badge"
+                      th:classappend="${r.status.name() == 'HADIR'} ? ' badge-hadir' : (${r.status.name() == 'TERLAMBAT'} ? ' badge-terlambat' : ' badge-cuti')"
+                      th:text="${r.status.label}">Hadir</span>
+              </td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+  </div>
+</div>
+
+<th:block th:replace="~{fragments/layout :: shellBottom}"></th:block>
+</html>

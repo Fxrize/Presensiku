@@ -1,0 +1,231 @@
+<!DOCTYPE html>
+<html lang="id" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Dashboard')}"></head>
+<body class="theme-light">
+<th:block th:replace="~{fragments/layout :: shellTop('Selamat Datang, ' + ${currentUser.nama}, ${currentUser.labelStatusKerja} + ' - ' + ${currentUser.departemen}, 'dashboard')}"></th:block>
+
+<!-- 4 Kartu Ringkasan dengan Garis Tepi Kiri & Ikon Duotone -->
+<section class="kpi-grid" aria-label="Ringkasan kehadiran hari ini">
+  <div class="surface-card card-pad stripe-coral" style="display:flex;align-items:center;gap:16px">
+    <div style="width:48px;height:48px;border-radius:12px;background:#FFF1F2;display:flex;align-items:center;justify-content:center;flex-shrink:0" aria-hidden="true">
+      <svg width="28" height="28" viewBox="0 0 24 24" fill="none">
+        <rect x="3" y="5" width="18" height="16" rx="3" fill="#FECDD3" stroke="#BE123C" stroke-width="1.8" />
+        <path d="M8 3v4M16 3v4M3 10h18" stroke="#BE123C" stroke-width="1.8" stroke-linecap="round" />
+        <circle cx="15" cy="15.5" r="2.2" fill="#BE123C" />
+      </svg>
+    </div>
+    <div>
+      <div style="font-size:12px;font-weight:600;color:var(--text-secondary)">Izin / Cuti Hari Ini</div>
+      <div class="tabular-nums" style="font-size:24px;font-weight:800" th:text="${izinCutiCount}">0</div>
+    </div>
+  </div>
+
+  <div class="surface-card card-pad stripe-plum" style="display:flex;align-items:center;gap:16px">
+    <div style="width:48px;height:48px;border-radius:12px;background:#EDE9FE;display:flex;align-items:center;justify-content:center;flex-shrink:0" aria-hidden="true">
+      <svg width="28" height="28" viewBox="0 0 24 24" fill="none">
+        <circle cx="9" cy="8" r="3.5" fill="#C4B5FD" stroke="#4E437D" stroke-width="1.8" />
+        <circle cx="16.5" cy="9.5" r="2.5" fill="#DDD6FE" stroke="#4E437D" stroke-width="1.8" />
+        <path d="M3 19a6 6 0 0 1 12 0" fill="#C4B5FD" stroke="#4E437D" stroke-width="1.8" stroke-linecap="round" />
+        <path d="M15 19a4.5 4.5 0 0 1 6-3" stroke="#4E437D" stroke-width="1.8" stroke-linecap="round" />
+      </svg>
+    </div>
+    <div>
+      <div style="font-size:12px;font-weight:600;color:var(--text-secondary)">Total Karyawan Aktif</div>
+      <div class="tabular-nums" style="font-size:24px;font-weight:800" th:text="${totalKaryawan}">6</div>
+    </div>
+  </div>
+
+  <div class="surface-card card-pad stripe-amber" style="display:flex;align-items:center;gap:16px">
+    <div style="width:48px;height:48px;border-radius:12px;background:#FEF3C7;display:flex;align-items:center;justify-content:center;flex-shrink:0" aria-hidden="true">
+      <svg width="28" height="28" viewBox="0 0 24 24" fill="none">
+        <circle cx="12" cy="12" r="9" fill="#FDE68A" stroke="#B45309" stroke-width="1.8" />
+        <path d="M12 7v5l3.5 2" stroke="#92400E" stroke-width="2" stroke-linecap="round" />
+      </svg>
+    </div>
+    <div>
+      <div style="font-size:12px;font-weight:600;color:var(--text-secondary)">Terlambat Hari Ini</div>
+      <div class="tabular-nums" style="font-size:24px;font-weight:800" th:text="${terlambatCount}">1</div>
+    </div>
+  </div>
+
+  <div class="surface-card card-pad stripe-emerald" style="display:flex;align-items:center;gap:16px">
+    <div style="width:48px;height:48px;border-radius:12px;background:#DCFCE7;display:flex;align-items:center;justify-content:center;flex-shrink:0" aria-hidden="true">
+      <svg width="28" height="28" viewBox="0 0 24 24" fill="none">
+        <circle cx="10" cy="8" r="3.5" fill="#86EFAC" stroke="#15803D" stroke-width="1.8" />
+        <path d="M3.5 19a6.5 6.5 0 0 1 13 0" fill="#86EFAC" stroke="#15803D" stroke-width="1.8" stroke-linecap="round" />
+        <circle cx="18" cy="16" r="4" fill="#15803D" />
+        <path d="M16.3 16l1.2 1.2 2.2-2.2" stroke="#FFFFFF" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" />
+      </svg>
+    </div>
+    <div>
+      <div style="font-size:12px;font-weight:600;color:var(--text-secondary)">Hadir Hari Ini</div>
+      <div class="tabular-nums" style="font-size:24px;font-weight:800" th:text="${hadirCount}">2</div>
+    </div>
+  </div>
+</section>
+
+<!-- Grid Utama 2 Kolom -->
+<div class="grid-2col">
+  <!-- Kolom Kiri: Kalender & Aktivitas -->
+  <div style="display:flex;flex-direction:column;gap:20px">
+    <section class="surface-card card-pad">
+      <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:16px">
+        <h2 style="margin:0;font-size:16px;font-weight:700">Kalender &amp; Presensi</h2>
+        <div style="display:flex;align-items:center;gap:8px">
+          <a th:href="@{/dashboard(bulan=${prevBulan},periode=${periodeTop},q=${searchQuery})}"
+             class="icon-circle-btn" style="background:#FFF1F2;color:#BE123C;border-color:transparent;font-weight:800"
+             aria-label="Bulan sebelumnya">&lt;</a>
+          <span style="font-size:14px;font-weight:700;min-width:125px;text-align:center" th:text="${bulanKalenderLabel}">Desember 2026</span>
+          <a th:href="@{/dashboard(bulan=${nextBulan},periode=${periodeTop},q=${searchQuery})}"
+             class="icon-circle-btn" style="font-weight:800"
+             aria-label="Bulan berikutnya">&gt;</a>
+        </div>
+      </div>
+
+      <div class="cal-weekdays">
+        <div>Sen</div><div>Sel</div><div>Rab</div><div>Kam</div><div>Jum</div><div>Sab</div><div>Min</div>
+      </div>
+      <div class="cal-grid tabular-nums">
+        <th:block th:if="${leadingBlanks > 0}">
+          <div th:each="i : ${#numbers.sequence(1, leadingBlanks)}"></div>
+        </th:block>
+        <button th:each="d : ${calendarDays}" type="button" class="cal-day-btn"
+                th:classappend="${d.statusCode == 'HADIR'} ? ' cal-hadir' : (${d.statusCode == 'TERLAMBAT'} ? ' cal-telat' : (${d.statusCode == 'CUTI'} ? ' cal-cuti' : ''))"
+                th:attr="data-date=${d.date},data-detail=${d.detailText}"
+                th:text="${#numbers.formatInteger(d.dayNumber, 2)}">01</button>
+      </div>
+      <p id="calendar-detail" class="surface-muted" style="margin:14px 0 0;padding:10px 12px;font-size:12px;color:var(--text-secondary)">
+        Klik tanggal pada kalender untuk melihat ringkasan kehadiran.
+      </p>
+    </section>
+
+    <section class="surface-card card-pad">
+      <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:14px">
+        <h2 style="margin:0;font-size:16px;font-weight:700">Aktivitas Presensi Terbaru</h2>
+        <a th:href="@{/presensi}" class="btn btn-outline-emerald" style="min-height:38px;padding:6px 14px;border-radius:9999px;font-size:12px">
+          Presensi Hari Ini
+        </a>
+      </div>
+
+      <div th:if="${#lists.isEmpty(aktivitasList)}" class="surface-muted" style="padding:20px;text-align:center">
+        <p style="margin:0 0 8px;font-weight:700">Tidak ada aktivitas presensi yang cocok.</p>
+        <a th:href="@{/dashboard}" class="btn btn-primary" style="min-height:38px">Reset Pencarian</a>
+      </div>
+
+      <div th:if="${!#lists.isEmpty(aktivitasList)}" style="display:flex;flex-direction:column;gap:10px">
+        <div th:each="p, iter : ${aktivitasList}" th:if="${iter.index < 5}" class="surface-muted"
+             style="padding:12px;display:flex;align-items:flex-start;gap:12px">
+          <span class="avatar-circle avatar-40">
+            <th:block th:replace="~{fragments/layout :: avatarVisual(${p.karyawan.avatarKey}, ${p.karyawan.fotoProfilPath}, ${p.karyawan.nama})}"></th:block>
+          </span>
+          <div style="flex:1;min-width:0">
+            <div style="display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:6px">
+              <strong style="font-size:13px" th:text="${p.karyawan.nama} + ' (' + ${p.karyawan.labelStatusKerja} + ')'">Nama</strong>
+              <span style="font-size:12px;color:var(--text-secondary)" th:text="${#temporals.format(p.tanggal, 'dd MMM yyyy')}">02 Des 2026</span>
+            </div>
+            <div style="font-size:12px;color:var(--text-secondary);margin-top:4px;display:flex;flex-wrap:wrap;align-items:center;gap:8px">
+              <span th:text="${p.metode.label}">Lokasi GPS</span>
+              <span th:if="${p.waktuMasuk != null}" th:text="'Masuk ' + ${#temporals.format(p.waktuMasuk, 'HH:mm')}">08:00</span>
+              <span class="badge"
+                    th:classappend="${p.status.name() == 'HADIR'} ? ' badge-hadir' : (${p.status.name() == 'TERLAMBAT'} ? ' badge-terlambat' : ' badge-cuti')"
+                    th:text="${p.status.label}">Hadir</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+  </div>
+
+  <!-- Kolom Kanan: Grafik & Top Disiplin (Warna Seragam per Status) -->
+  <div style="display:flex;flex-direction:column;gap:20px">
+    <section class="surface-card card-pad">
+      <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:16px">
+        <h2 style="margin:0;font-size:16px;font-weight:700">Kehadiran per Status Karyawan</h2>
+        <span style="font-size:12px;color:var(--text-secondary)">Dalam Persen (%)</span>
+      </div>
+
+      <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:16px;align-items:center">
+        <div style="display:flex;flex-direction:column;gap:8px">
+          <button type="button" data-bar="tetap" class="btn btn-muted bar-legend-btn" style="justify-content:space-between">
+            <span style="display:flex;align-items:center;gap:8px">
+              <span style="width:12px;height:12px;border-radius:9999px;background:#15803D" aria-hidden="true"></span>
+              <span>Karyawan Tetap</span>
+            </span>
+            <strong class="tabular-nums" th:text="${pctTetap} + '%'">94%</strong>
+          </button>
+
+          <button type="button" data-bar="kontrak" class="btn btn-muted bar-legend-btn" style="justify-content:space-between">
+            <span style="display:flex;align-items:center;gap:8px">
+              <span style="width:12px;height:12px;border-radius:9999px;background:#4E437D" aria-hidden="true"></span>
+              <span>Karyawan Kontrak</span>
+            </span>
+            <strong class="tabular-nums" th:text="${pctKontrak} + '%'">82%</strong>
+          </button>
+
+          <button type="button" data-bar="magang" class="btn btn-muted bar-legend-btn" style="justify-content:space-between">
+            <span style="display:flex;align-items:center;gap:8px">
+              <span style="width:12px;height:12px;border-radius:9999px;background:#F5B400" aria-hidden="true"></span>
+              <span>Karyawan Magang</span>
+            </span>
+            <strong class="tabular-nums" th:text="${pctMagang} + '%'">89%</strong>
+          </button>
+        </div>
+
+        <div>
+          <svg viewBox="0 0 260 150" width="100%" height="160" role="img" aria-label="Grafik batang kehadiran per status karyawan">
+            <line x1="35" y1="20" x2="245" y2="20" stroke="#CBD5E1" stroke-dasharray="3 3" />
+            <line x1="35" y1="55" x2="245" y2="55" stroke="#CBD5E1" stroke-dasharray="3 3" />
+            <line x1="35" y1="90" x2="245" y2="90" stroke="#CBD5E1" stroke-dasharray="3 3" />
+            <line x1="35" y1="125" x2="245" y2="125" stroke="#94A3B8" />
+            <text x="8" y="24" font-size="10" fill="currentColor">100</text>
+            <text x="14" y="59" font-size="10" fill="currentColor">66</text>
+            <text x="14" y="94" font-size="10" fill="currentColor">33</text>
+            <text x="20" y="129" font-size="10" fill="currentColor">0</text>
+            <rect id="bar-tetap" x="62" width="32" rx="6" fill="#15803D"
+                  th:attr="y=${125 - (pctTetap * 99 / 100)},height=${pctTetap > 0 ? (pctTetap * 99 / 100) : 4}" />
+            <rect id="bar-kontrak" x="124" width="32" rx="6" fill="#4E437D"
+                  th:attr="y=${125 - (pctKontrak * 99 / 100)},height=${pctKontrak > 0 ? (pctKontrak * 99 / 100) : 4}" />
+            <rect id="bar-magang" x="186" width="32" rx="6" fill="#F5B400"
+                  th:attr="y=${125 - (pctMagang * 99 / 100)},height=${pctMagang > 0 ? (pctMagang * 99 / 100) : 4}" />
+          </svg>
+        </div>
+      </div>
+    </section>
+
+    <section class="surface-card card-pad">
+      <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:16px">
+        <h2 style="margin:0;font-size:16px;font-weight:700">Top Disiplin Bulan Ini</h2>
+        <form th:action="@{/dashboard}" method="get">
+          <input type="hidden" name="bulan" th:value="${bulanKalender}" />
+          <label for="periode-select" class="sr-only">Pilih bulan</label>
+          <select id="periode-select" name="periode" onchange="this.form.submit()" class="form-control" style="min-height:38px;padding:6px 12px;width:auto">
+            <option th:value="${periodeSekarang}" th:text="${periodeSekarangLabel}" th:selected="${periodeTop == periodeSekarang}">Bulan Ini</option>
+            <option th:value="${periodeLalu}" th:text="${periodeLaluLabel}" th:selected="${periodeTop == periodeLalu}">Bulan Lalu</option>
+          </select>
+        </form>
+      </div>
+
+      <div th:if="${#lists.isEmpty(topDisiplinList)}" class="surface-muted" style="padding:16px;text-align:center;font-size:13px">
+        Belum ada catatan presensi pada bulan yang dipilih.
+      </div>
+
+      <div th:if="${!#lists.isEmpty(topDisiplinList)}" class="grid-3col">
+        <div th:each="t : ${topDisiplinList}" class="spotlight-card"
+             th:style="'background-color:' + ${t.cardBg} + ';color:' + ${t.cardFg}">
+          <span class="avatar-circle avatar-56" style="border:2px solid rgba(255,255,255,0.85)">
+            <th:block th:replace="~{fragments/layout :: avatarVisual(${t.avatarKey}, ${t.fotoProfilPath}, ${t.nama})}"></th:block>
+          </span>
+          <div>
+            <div style="font-size:13px;font-weight:700" th:text="${t.nama}">Nama</div>
+            <div style="font-size:11px;opacity:0.92" th:text="${t.statusKerja}">Status</div>
+          </div>
+          <div class="tabular-nums" style="font-size:20px;font-weight:800" th:text="${t.persentaseTeks}">99.0%</div>
+          <span class="spotlight-pill" th:style="'background:' + ${t.pillBg} + ';color:' + ${t.pillFg}" th:text="${t.rankLabel}">1st</span>
+        </div>
+      </div>
+    </section>
+  </div>
+</div>
+
+<th:block th:replace="~{fragments/layout :: shellBottom}"></th:block>
+</html>

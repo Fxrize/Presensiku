@@ -1,0 +1,116 @@
+<!DOCTYPE html>
+<html lang="id" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Profil & Akun')}"></head>
+<body class="theme-light">
+<th:block th:replace="~{fragments/layout :: shellTop('Profil & Pengaturan Akun', ${currentUser.nama} + ' - ' + ${currentUser.email}, 'profil')}"></th:block>
+
+<div class="grid-asymmetric">
+  <!-- Informasi Akun -->
+  <section class="surface-card card-pad" style="display:flex;flex-direction:column;gap:14px">
+    <div style="display:flex;align-items:center;gap:12px;padding-bottom:12px;border-bottom:1px solid var(--border-subtle)">
+      <th:block th:replace="~{fragments/layout :: logoSvg(42, '#4E437D', '#FFFFFF')}"></th:block>
+      <div>
+        <h2 style="margin:0;font-size:16px;font-weight:700">Informasi Akun</h2>
+        <div style="font-size:12px;color:var(--text-secondary)">PresensiKaryawan</div>
+      </div>
+    </div>
+
+    <div style="display:flex;flex-direction:column;gap:10px;font-size:13px">
+      <div style="display:flex;justify-content:space-between;padding-bottom:8px;border-bottom:1px solid var(--border-subtle)">
+        <span style="color:var(--text-secondary)">NIP</span>
+        <strong class="tabular-nums" th:text="${currentUser.nip}">EMP-001</strong>
+      </div>
+      <div style="display:flex;justify-content:space-between;padding-bottom:8px;border-bottom:1px solid var(--border-subtle)">
+        <span style="color:var(--text-secondary)">Nama Lengkap</span>
+        <strong th:text="${currentUser.nama}">Nama</strong>
+      </div>
+      <div style="display:flex;justify-content:space-between;padding-bottom:8px;border-bottom:1px solid var(--border-subtle)">
+        <span style="color:var(--text-secondary)">Status Kerja</span>
+        <strong th:text="${currentUser.labelStatusKerja}">Karyawan Tetap</strong>
+      </div>
+      <div style="display:flex;justify-content:space-between;padding-bottom:8px;border-bottom:1px solid var(--border-subtle)">
+        <span style="color:var(--text-secondary)">Departemen &amp; Jabatan</span>
+        <strong th:text="${currentUser.departemen} + ' / ' + ${currentUser.jabatan}">Engineering</strong>
+      </div>
+      <div style="display:flex;justify-content:space-between;padding-bottom:8px;border-bottom:1px solid var(--border-subtle)">
+        <span style="color:var(--text-secondary)">Jadwal Shift</span>
+        <strong th:text="${currentUser.tipeShift.label}">Shift Reguler</strong>
+      </div>
+      <div style="display:flex;justify-content:space-between">
+        <span style="color:var(--text-secondary)">Lokasi Kantor</span>
+        <strong th:text="${kantor.namaKantor} + ' (' + ${kantor.radiusMeter} + 'm)'">Kantor Pusat</strong>
+      </div>
+    </div>
+  </section>
+
+  <!-- Foto & Avatar Profil -->
+  <section class="surface-card card-pad" style="display:flex;flex-direction:column;gap:18px">
+    <div style="display:flex;flex-wrap:wrap;align-items:center;gap:16px">
+      <span class="avatar-circle avatar-80" style="border:2px solid #4E437D">
+        <th:block th:replace="~{fragments/layout :: avatarVisual(${currentUser.avatarKey}, ${currentUser.fotoProfilPath}, ${currentUser.nama})}"></th:block>
+      </span>
+      <div>
+        <h2 style="margin:0 0 4px;font-size:16px;font-weight:700">Foto &amp; Avatar Profil</h2>
+        <p style="margin:0;font-size:12px;color:var(--text-secondary)">Pilih avatar bawaan atau unggah foto profil Anda sendiri (maks. 5MB).</p>
+      </div>
+    </div>
+
+    <div>
+      <div class="form-label">Pilih Avatar Bawaan</div>
+      <div class="grid-4col">
+        <form th:action="@{/profil/avatar}" method="post">
+          <input type="hidden" name="avatarKey" value="hr" />
+          <button type="submit" class="btn btn-muted btn-full" style="flex-direction:column;padding:12px"
+                  th:styleappend="${currentUser.fotoProfilPath == null and currentUser.avatarKey == 'hr'} ? ';border:2px solid #4E437D' : ''">
+            <span class="avatar-circle avatar-48"><th:block th:replace="~{fragments/layout :: avatarVisual('hr', null, 'Admin HR')}"></th:block></span>
+            <span style="font-size:12px">Gaya Ungu</span>
+          </button>
+        </form>
+
+        <form th:action="@{/profil/avatar}" method="post">
+          <input type="hidden" name="avatarKey" value="k1" />
+          <button type="submit" class="btn btn-muted btn-full" style="flex-direction:column;padding:12px"
+                  th:styleappend="${currentUser.fotoProfilPath == null and currentUser.avatarKey == 'k1'} ? ';border:2px solid #15803D' : ''">
+            <span class="avatar-circle avatar-48"><th:block th:replace="~{fragments/layout :: avatarVisual('k1', null, 'Hijau')}"></th:block></span>
+            <span style="font-size:12px">Gaya Hijau</span>
+          </button>
+        </form>
+
+        <form th:action="@{/profil/avatar}" method="post">
+          <input type="hidden" name="avatarKey" value="k2" />
+          <button type="submit" class="btn btn-muted btn-full" style="flex-direction:column;padding:12px"
+                  th:styleappend="${currentUser.fotoProfilPath == null and currentUser.avatarKey == 'k2'} ? ';border:2px solid #4E437D' : ''">
+            <span class="avatar-circle avatar-48"><th:block th:replace="~{fragments/layout :: avatarVisual('k2', null, 'Kacamata')}"></th:block></span>
+            <span style="font-size:12px">Kacamata</span>
+          </button>
+        </form>
+
+        <form th:action="@{/profil/avatar}" method="post">
+          <input type="hidden" name="avatarKey" value="k3" />
+          <button type="submit" class="btn btn-muted btn-full" style="flex-direction:column;padding:12px"
+                  th:styleappend="${currentUser.fotoProfilPath == null and currentUser.avatarKey == 'k3'} ? ';border:2px solid #F5B400' : ''">
+            <span class="avatar-circle avatar-48"><th:block th:replace="~{fragments/layout :: avatarVisual('k3', null, 'Hangat')}"></th:block></span>
+            <span style="font-size:12px">Gaya Emas</span>
+          </button>
+        </form>
+      </div>
+    </div>
+
+    <div style="padding-top:14px;border-top:1px solid var(--border-subtle);display:flex;flex-wrap:wrap;align-items:center;gap:10px">
+      <form th:action="@{/profil/upload-foto}" method="post" enctype="multipart/form-data"
+            style="display:flex;flex-wrap:wrap;align-items:center;gap:10px">
+        <label for="foto-upload-input" class="btn btn-muted" style="margin:0">Pilih File Foto</label>
+        <input id="foto-upload-input" name="foto" type="file" accept="image/*" class="sr-only" required />
+        <span id="foto-upload-name" style="font-size:12px;color:var(--text-secondary)">Belum ada file dipilih</span>
+        <button type="submit" class="btn btn-primary">Unggah Foto</button>
+      </form>
+
+      <form th:action="@{/profil/reset-foto}" method="post">
+        <button type="submit" class="btn btn-muted">Reset ke Default</button>
+      </form>
+    </div>
+  </section>
+</div>
+
+<th:block th:replace="~{fragments/layout :: shellBottom}"></th:block>
+</html>
