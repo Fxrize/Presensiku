@@ -5,46 +5,64 @@
 <th:block th:replace="~{fragments/layout :: shellTop('Profil & Pengaturan Akun', ${currentUser.nama} + ' - ' + ${currentUser.email}, 'profil')}"></th:block>
 
 <div class="grid-asymmetric">
-  <!-- Informasi Akun -->
-  <section class="surface-card card-pad" style="display:flex;flex-direction:column;gap:14px">
-    <div style="display:flex;align-items:center;gap:12px;padding-bottom:12px;border-bottom:1px solid var(--border-subtle)">
-      <th:block th:replace="~{fragments/layout :: logoSvg(42, '#4E437D', '#FFFFFF')}"></th:block>
-      <div>
-        <h2 style="margin:0;font-size:16px;font-weight:700">Informasi Akun</h2>
-        <div style="font-size:12px;color:var(--text-secondary)">PresensiKaryawan</div>
+  <div style="display:flex;flex-direction:column;gap:20px">
+    <!-- Informasi Akun -->
+    <section class="surface-card card-pad" style="display:flex;flex-direction:column;gap:14px">
+      <div style="display:flex;align-items:center;gap:12px;padding-bottom:12px;border-bottom:1px solid var(--border-subtle)">
+        <th:block th:replace="~{fragments/layout :: logoSvg(42, '#4E437D', '#FFFFFF')}"></th:block>
+        <div>
+          <h2 style="margin:0;font-size:16px;font-weight:700">Informasi Akun</h2>
+          <div style="font-size:12px;color:var(--text-secondary)">PresensiKaryawan</div>
+        </div>
       </div>
-    </div>
 
-    <div style="display:flex;flex-direction:column;gap:10px;font-size:13px">
-      <div style="display:flex;justify-content:space-between;padding-bottom:8px;border-bottom:1px solid var(--border-subtle)">
-        <span style="color:var(--text-secondary)">NIP</span>
-        <strong class="tabular-nums" th:text="${currentUser.nip}">EMP-001</strong>
+      <div style="display:flex;flex-direction:column;gap:10px;font-size:13px">
+        <div style="display:flex;justify-content:space-between;padding-bottom:8px;border-bottom:1px solid var(--border-subtle)">
+          <span style="color:var(--text-secondary)">NIP</span>
+          <strong class="tabular-nums" th:text="${currentUser.nip}">EMP-001</strong>
+        </div>
+        <div style="display:flex;justify-content:space-between;padding-bottom:8px;border-bottom:1px solid var(--border-subtle)">
+          <span style="color:var(--text-secondary)">Nama Lengkap</span>
+          <strong th:text="${currentUser.nama}">Nama</strong>
+        </div>
+        <div style="display:flex;justify-content:space-between;padding-bottom:8px;border-bottom:1px solid var(--border-subtle)">
+          <span style="color:var(--text-secondary)">Status Kerja</span>
+          <strong th:text="${currentUser.labelStatusKerja}">Karyawan Tetap</strong>
+        </div>
+        <div style="display:flex;justify-content:space-between;padding-bottom:8px;border-bottom:1px solid var(--border-subtle)">
+          <span style="color:var(--text-secondary)">Departemen &amp; Jabatan</span>
+          <strong th:text="${currentUser.departemen} + ' / ' + ${currentUser.jabatan}">Engineering</strong>
+        </div>
+        <div style="display:flex;justify-content:space-between;padding-bottom:8px;border-bottom:1px solid var(--border-subtle)">
+          <span style="color:var(--text-secondary)">Jadwal Shift</span>
+          <strong th:text="${currentUser.tipeShift.label}">Shift Reguler</strong>
+        </div>
+        <div style="display:flex;justify-content:space-between">
+          <span style="color:var(--text-secondary)">Lokasi Kantor</span>
+          <strong th:text="${kantor.namaKantor} + ' (' + ${kantor.radiusMeter} + 'm)'">Kantor Pusat</strong>
+        </div>
       </div>
-      <div style="display:flex;justify-content:space-between;padding-bottom:8px;border-bottom:1px solid var(--border-subtle)">
-        <span style="color:var(--text-secondary)">Nama Lengkap</span>
-        <strong th:text="${currentUser.nama}">Nama</strong>
-      </div>
-      <div style="display:flex;justify-content:space-between;padding-bottom:8px;border-bottom:1px solid var(--border-subtle)">
-        <span style="color:var(--text-secondary)">Status Kerja</span>
-        <strong th:text="${currentUser.labelStatusKerja}">Karyawan Tetap</strong>
-      </div>
-      <div style="display:flex;justify-content:space-between;padding-bottom:8px;border-bottom:1px solid var(--border-subtle)">
-        <span style="color:var(--text-secondary)">Departemen &amp; Jabatan</span>
-        <strong th:text="${currentUser.departemen} + ' / ' + ${currentUser.jabatan}">Engineering</strong>
-      </div>
-      <div style="display:flex;justify-content:space-between;padding-bottom:8px;border-bottom:1px solid var(--border-subtle)">
-        <span style="color:var(--text-secondary)">Jadwal Shift</span>
-        <strong th:text="${currentUser.tipeShift.label}">Shift Reguler</strong>
-      </div>
-      <div style="display:flex;justify-content:space-between">
-        <span style="color:var(--text-secondary)">Lokasi Kantor</span>
-        <strong th:text="${kantor.namaKantor} + ' (' + ${kantor.radiusMeter} + 'm)'">Kantor Pusat</strong>
-      </div>
-    </div>
-  </section>
+    </section>
+
+    <!-- Ubah Kata Sandi -->
+    <section class="surface-card card-pad">
+      <h2 style="margin:0 0 12px;font-size:16px;font-weight:700">Ubah Kata Sandi</h2>
+      <form th:action="@{/profil/ubah-password}" method="post" style="display:flex;flex-direction:column;gap:12px">
+        <div>
+          <label for="pass-lama" class="form-label">Kata Sandi Lama</label>
+          <input id="pass-lama" name="passwordLama" type="password" required class="form-control" />
+        </div>
+        <div>
+          <label for="pass-baru" class="form-label">Kata Sandi Baru</label>
+          <input id="pass-baru" name="passwordBaru" type="password" required minlength="6" placeholder="Minimal 6 karakter" class="form-control" />
+        </div>
+        <button type="submit" class="btn btn-primary">Simpan Kata Sandi</button>
+      </form>
+    </section>
+  </div>
 
   <!-- Foto & Avatar Profil -->
-  <section class="surface-card card-pad" style="display:flex;flex-direction:column;gap:18px">
+  <section class="surface-card card-pad" style="display:flex;flex-direction:column;gap:18px;height:fit-content">
     <div style="display:flex;flex-wrap:wrap;align-items:center;gap:16px">
       <span class="avatar-circle avatar-80" style="border:2px solid #4E437D">
         <th:block th:replace="~{fragments/layout :: avatarVisual(${currentUser.avatarKey}, ${currentUser.fotoProfilPath}, ${currentUser.nama})}"></th:block>

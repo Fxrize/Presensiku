@@ -39,7 +39,7 @@ public class SecurityConfig {
         http
             .authorizeHttpRequests(auth -> auth
                 .requestMatchers("/login", "/css/**", "/js/**", "/uploads/**", "/h2-console/**").permitAll()
-                .requestMatchers("/karyawan/**", "/pengaturan/**", "/cuti/*/setujui", "/cuti/*/tolak").hasRole("ADMIN")
+                .requestMatchers("/karyawan/**", "/pengaturan/**", "/api/qr/current", "/cuti/*/setujui", "/cuti/*/tolak").hasRole("ADMIN")
                 .anyRequest().authenticated()
             )
             .formLogin(form -> form

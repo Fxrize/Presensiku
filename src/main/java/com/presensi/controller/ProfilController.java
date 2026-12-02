@@ -63,4 +63,18 @@ public class ProfilController {
         ra.addFlashAttribute("successMessage", "Avatar profil dikembalikan ke bawaan.");
         return "redirect:/profil";
     }
+
+    @PostMapping("/profil/ubah-password")
+    public String ubahPassword(@ModelAttribute("currentUser") Karyawan currentUser,
+                               @RequestParam String passwordLama,
+                               @RequestParam String passwordBaru,
+                               RedirectAttributes ra) {
+        try {
+            karyawanService.ubahPassword(currentUser, passwordLama, passwordBaru);
+            ra.addFlashAttribute("successMessage", "Kata sandi berhasil diperbarui.");
+        } catch (RuntimeException ex) {
+            ra.addFlashAttribute("errorMessage", ex.getMessage());
+        }
+        return "redirect:/profil";
+    }
 }

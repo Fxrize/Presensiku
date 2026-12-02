@@ -35,11 +35,6 @@ public class PresensiController {
         model.addAttribute("kantor", kantor);
         model.addAttribute("presensiHariIni", presensiService.getPresensiHariIni(currentUser).orElse(null));
         model.addAttribute("riwayatSaya", presensiService.getRiwayatSaya(currentUser));
-        model.addAttribute("qrInfo", new QrInfoDto(
-                qrTokenService.getTokenAktif(),
-                qrTokenService.getSisaDetik(),
-                qrTokenService.getQrImageBase64()
-        ));
         return "presensi";
     }
 

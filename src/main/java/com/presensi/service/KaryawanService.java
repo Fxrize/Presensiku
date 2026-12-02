@@ -75,7 +75,10 @@ public class KaryawanService {
             throw new IllegalArgumentException("Email " + email + " sudah digunakan.");
         }
 
-        String hash = passwordEncoder.encode(passwordPolos != null && !passwordPolos.isBlank() ? passwordPolos : "password123");
+        if (passwordPolos == null || passwordPolos.trim().length() < 6) {
+            throw new IllegalArgumentException("Kata sandi awal wajib diisi minimal 6 karakter.");
+        }
+        String hash = passwordEncoder.encode(passwordPolos.trim());
         Karyawan baru = switch (tipe.toUpperCase(Locale.ROOT)) {
             case "KONTRAK" -> new KaryawanKontrak(nip.trim(), nama.trim(), email.trim(), hash,
                     departemen.trim(), jabatan.trim(), role, tipeShift, "k2");
@@ -160,5 +163,23 @@ public class KaryawanService {
             default -> "k1";
         });
         karyawanRepository.save(user);
+    }
+
+    @Transactional
+    public void ubahPassword(Karyawan user, String passwordLama, String passwordBaru) {
+        if (passwordLama == null || !passwordEncoder.matches(passwordLama, user.getPasswordHash())) {
+            throw new IllegalArgumentException("Kata sandi lama tidak sesuai.");
+        }
+        if (passwordBaru == null || passwordBaru.trim().length() < 6) {
+            throw new IllegalArgumentException("Kata sandi baru minimal 6 karakter.");
+        }
+        user.setPasswordHash(passwordEncoder.encode(passwordBaru.trim()));
+        karyawanRepository.save(user);
+        auditLogRepository.save(new AuditLog(
+                user.getNama(),
+                "UBAH_SANDI",
+                user.getNama() + " memperbarui kata sandi akun.",
+                LocalDateTime.now(clock)
+        ));
     }
 }

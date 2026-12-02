@@ -6,7 +6,7 @@ Aplikasi web sistem presensi karyawan berbasis **Java 27 + Spring Boot 4.2 + Thy
 
 ## Cara Menjalankan Aplikasi
 
-### 1. Mode Default (Database H2 File-Based, Siap Pakai Tanpa XAMPP)
+### 1. Mode Default (Database H2 File-Based)
 ```powershell
 .\mvnw.cmd spring-boot:run
 ```
@@ -24,28 +24,25 @@ Siapkan database MySQL lokal di port `3306` (`user=root`, password kosong atau s
 ```
 
 ### 4. Deploy ke Fly.io
-Konfigurasi siap pakai tersedia di `Dockerfile`, `fly.toml`, dan `src/main/resources/application-prod.properties` (region Singapura `sin`, volume persisten `/app/storage` 1 GB untuk H2 database dan upload foto profil).
+Konfigurasi siap pakai tersedia di `Dockerfile`, `fly.toml`, dan `src/main/resources/application-prod.properties` (volume persisten `/app/storage` 1 GB untuk H2 database dan upload foto profil).
 
 ```powershell
 fly auth login
 fly launch --copy-config
 ```
-Untuk update deploy berikutnya cukup jalankan:
-```powershell
-fly deploy
-```
+Untuk update deploy berikutnya cukup jalankan `fly deploy` atau push ke branch `main` jika terhubung dengan GitHub.
 
 ---
 
-## Akun Demo Siap Pakai
-Semua akun demo menggunakan kata sandi `password123` (juga tersedia tombol masuk cepat 1 klik di halaman login):
+## Akses Awal Sistem
+Saat pertama kali dijalankan dengan database kosong, sistem otomatis membuat satu **Kantor Pusat** dan satu akun **Administrator HR** awal:
 
-| Peran / Status Kerja | Email | Akses |
-| :--- | :--- | :--- |
-| Admin HR (`KaryawanTetap`) | `admin@presensi.id` | Penuh (Dashboard, Kelola Karyawan, Approval Cuti, Koreksi, Rekap & Export, Pengaturan) |
-| Karyawan Tetap | `tetap@presensi.id` | Portal Karyawan (Check-In/Out, Pengajuan Cuti, Rekap & Simulasi, Profil) |
-| Karyawan Kontrak | `kontrak@presensi.id` | Portal Karyawan (`ShiftFleksibel`, boleh WFH) |
-| Karyawan Magang | `magang@presensi.id` | Portal Karyawan (bebas potongan, wajib WFO) |
+- **Email:** `admin@presensi.id`
+- **Kata Sandi Awal:** `Admin@2026` *(dapat diubah melalui environment variable `APP_ADMIN_PASSWORD` atau langsung melalui menu Profil & Akun setelah masuk)*
+
+Setelah masuk sebagai Administrator HR, Anda dapat:
+1. Menambahkan akun karyawan baru (`Karyawan Tetap`, `Karyawan Kontrak`, atau `Karyawan Magang`) melalui menu **Data Karyawan**.
+2. Mengatur koordinat dan radius GPS kantor serta membuka layar **Kiosk QR** melalui menu **Pengaturan**.
 
 ---
 

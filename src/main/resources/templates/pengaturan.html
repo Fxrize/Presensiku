@@ -2,41 +2,69 @@
 <html lang="id" xmlns:th="http://www.thymeleaf.org">
 <head th:replace="~{fragments/layout :: head('Pengaturan')}"></head>
 <body class="theme-light">
-<th:block th:replace="~{fragments/layout :: shellTop('Pengaturan Kantor & Audit Log', 'Atur titik koordinat kantor, radius presensi GPS, dan riwayat aktivitas sistem', 'pengaturan')}"></th:block>
+<th:block th:replace="~{fragments/layout :: shellTop('Pengaturan Kantor, QR & Audit Log', 'Atur titik koordinat kantor, tampilkan QR presensi, dan pantau aktivitas sistem', 'pengaturan')}"></th:block>
 
 <div class="grid-asymmetric">
-  <section class="surface-card card-pad">
-    <h2 style="margin:0 0 14px;font-size:16px;font-weight:700">Lokasi &amp; Radius Kantor</h2>
-    <form th:action="@{/pengaturan/kantor}" method="post" style="display:flex;flex-direction:column;gap:12px">
-      <div>
-        <label for="kantor-nama" class="form-label">Nama Kantor</label>
-        <input id="kantor-nama" name="namaKantor" type="text" required th:value="${kantor.namaKantor}" class="form-control" />
-      </div>
-      <div>
-        <label for="kantor-alamat" class="form-label">Alamat</label>
-        <input id="kantor-alamat" name="alamat" type="text" required th:value="${kantor.alamat}" class="form-control" />
-      </div>
-      <div class="grid-3col" style="gap:10px">
+  <div style="display:flex;flex-direction:column;gap:20px">
+    <section class="surface-card card-pad">
+      <h2 style="margin:0 0 14px;font-size:16px;font-weight:700">Lokasi &amp; Radius Kantor</h2>
+      <form th:action="@{/pengaturan/kantor}" method="post" style="display:flex;flex-direction:column;gap:12px">
         <div>
-          <label for="kantor-lat" class="form-label">Latitude</label>
-          <input id="kantor-lat" name="latitude" type="number" step="any" required th:value="${kantor.latitude}" class="form-control tabular-nums" />
+          <label for="kantor-nama" class="form-label">Nama Kantor</label>
+          <input id="kantor-nama" name="namaKantor" type="text" required th:value="${kantor.namaKantor}" class="form-control" />
         </div>
         <div>
-          <label for="kantor-lon" class="form-label">Longitude</label>
-          <input id="kantor-lon" name="longitude" type="number" step="any" required th:value="${kantor.longitude}" class="form-control tabular-nums" />
+          <label for="kantor-alamat" class="form-label">Alamat</label>
+          <input id="kantor-alamat" name="alamat" type="text" required th:value="${kantor.alamat}" class="form-control" />
         </div>
+        <div class="grid-3col" style="gap:10px">
+          <div>
+            <label for="kantor-lat" class="form-label">Latitude</label>
+            <input id="kantor-lat" name="latitude" type="number" step="any" required th:value="${kantor.latitude}" class="form-control tabular-nums" />
+          </div>
+          <div>
+            <label for="kantor-lon" class="form-label">Longitude</label>
+            <input id="kantor-lon" name="longitude" type="number" step="any" required th:value="${kantor.longitude}" class="form-control tabular-nums" />
+          </div>
+          <div>
+            <label for="kantor-radius" class="form-label">Radius (meter)</label>
+            <input id="kantor-radius" name="radiusMeter" type="number" min="20" max="5000" required th:value="${kantor.radiusMeter}" class="form-control tabular-nums" />
+          </div>
+        </div>
+        <button type="submit" class="btn btn-primary">Simpan Pengaturan Kantor</button>
+      </form>
+    </section>
+
+    <!-- Kode QR Presensi Kantor untuk Ditampilkan di Layar Kantor -->
+    <section class="surface-card card-pad stripe-plum">
+      <div style="display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px;margin-bottom:12px">
         <div>
-          <label for="kantor-radius" class="form-label">Radius (meter)</label>
-          <input id="kantor-radius" name="radiusMeter" type="number" min="20" max="5000" required th:value="${kantor.radiusMeter}" class="form-control tabular-nums" />
+          <h2 style="margin:0 0 4px;font-size:16px;font-weight:700">Kode QR Presensi Kantor</h2>
+          <p style="margin:0;font-size:12px;color:var(--text-secondary)">Tampilkan layar ini di resepsionis atau lobi kantor untuk pemindaian karyawan.</p>
+        </div>
+        <a th:href="@{/pengaturan/kiosk-qr}" class="btn btn-primary" style="min-height:38px;font-size:12px">Buka Layar Penuh (Kiosk QR)</a>
+      </div>
+
+      <div class="surface-muted" style="padding:14px;display:flex;flex-wrap:wrap;align-items:center;gap:16px">
+        <img id="qr-image" th:src="${qrInfo.qrImageBase64}" alt="Kode QR Presensi Kantor"
+             width="120" height="120" style="background:#FFFFFF;padding:8px;border-radius:10px;border:1px solid var(--border-subtle)" />
+        <div style="display:flex;flex-direction:column;gap:6px">
+          <div style="font-size:12px;color:var(--text-secondary)">Kode Aktif Saat Ini:</div>
+          <strong id="qr-token-text" class="badge badge-plum tabular-nums" style="font-size:18px;width:fit-content" th:text="${qrInfo.token}">PK-0000</strong>
+          <div style="font-size:12px;color:var(--text-secondary)">
+            Berubah otomatis dalam <strong id="qr-countdown" class="tabular-nums" th:text="${qrInfo.sisaDetik} + ' detik'">60 detik</strong>
+          </div>
         </div>
       </div>
-      <button type="submit" class="btn btn-primary">Simpan Pengaturan Kantor</button>
-    </form>
-  </section>
+    </section>
+  </div>
 
   <section class="surface-card card-pad">
     <h2 style="margin:0 0 12px;font-size:16px;font-weight:700">Log Audit Sistem</h2>
-    <div style="display:flex;flex-direction:column;gap:8px;max-height:380px;overflow-y:auto">
+    <div th:if="${#lists.isEmpty(auditLogs)}" class="surface-muted" style="padding:16px;text-align:center;font-size:13px">
+      Belum ada catatan aktivitas sistem.
+    </div>
+    <div th:if="${!#lists.isEmpty(auditLogs)}" style="display:flex;flex-direction:column;gap:8px;max-height:480px;overflow-y:auto">
       <div th:each="log : ${auditLogs}" class="surface-muted" style="padding:10px 12px">
         <div style="display:flex;justify-content:space-between;gap:8px;font-size:11px;color:var(--text-secondary)">
           <strong th:text="${log.aksi}">AKSI</strong>

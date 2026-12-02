@@ -24,8 +24,9 @@ class PresensiKaryawanApplicationTests {
     private RekapService rekapService;
 
     @Test
-    void contextLoadsDanSeederBerjalan() {
-        assertTrue(karyawanRepository.count() >= 6);
+    void contextLoadsDanAdminAwalTersedia() {
+        assertTrue(karyawanRepository.count() >= 1);
+        assertTrue(karyawanRepository.findByEmailIgnoreCase("admin@presensi.id").isPresent());
         assertFalse(rekapService.hitungRekapBulanan(YearMonth.now()).isEmpty());
     }
 }

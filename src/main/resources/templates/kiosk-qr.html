@@ -1,0 +1,38 @@
+<!DOCTYPE html>
+<html lang="id" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Layar Kiosk QR')}"></head>
+<body class="theme-light" style="background-color:#4E437D;color:#FFFFFF;display:flex;flex-direction:column;min-height:100vh;padding:24px">
+  <header style="display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:12px;max-width:760px;width:100%;margin:0 auto">
+    <div style="display:flex;align-items:center;gap:12px">
+      <th:block th:replace="~{fragments/layout :: logoSvg(40, 'rgba(255,255,255,0.16)', '#4E437D')}"></th:block>
+      <div>
+        <div style="font-size:18px;font-weight:800">PresensiKaryawan</div>
+        <div style="font-size:12px;opacity:0.85" th:text="${kantor.namaKantor}">Kantor Pusat</div>
+      </div>
+    </div>
+    <a th:href="@{/pengaturan}" class="btn" style="background:rgba(255,255,255,0.16);color:#FFFFFF">
+      Kembali ke Pengaturan
+    </a>
+  </header>
+
+  <main style="flex:1;display:flex;align-items:center;justify-content:center;padding:24px 0">
+    <section class="surface-card" style="width:100%;max-width:460px;padding:32px;text-align:center;display:flex;flex-direction:column;align-items:center;gap:16px">
+      <h1 style="margin:0;font-size:20px;font-weight:800">Pindai QR untuk Presensi</h1>
+      <div id="live-clock" class="tabular-nums" style="font-size:32px;font-weight:800;color:#4E437D">08:00:00</div>
+
+      <img id="qr-image" th:src="${qrInfo.qrImageBase64}" alt="Kode QR Presensi Kantor"
+           width="240" height="240" style="background:#FFFFFF;padding:12px;border-radius:14px;border:1px solid var(--border-subtle)" />
+
+      <div>
+        <div style="font-size:12px;color:var(--text-secondary)">Atau masukkan kode aktif:</div>
+        <strong id="qr-token-text" class="badge badge-plum tabular-nums" style="font-size:24px;margin-top:6px" th:text="${qrInfo.token}">PK-0000</strong>
+      </div>
+
+      <p style="margin:0;font-size:13px;color:var(--text-secondary)">
+        Kode diperbarui otomatis dalam <strong id="qr-countdown" class="tabular-nums" th:text="${qrInfo.sisaDetik} + ' detik'">60 detik</strong>
+      </p>
+    </section>
+  </main>
+  <script defer th:src="@{/js/app.js}"></script>
+</body>
+</html>

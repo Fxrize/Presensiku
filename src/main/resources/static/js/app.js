@@ -108,20 +108,23 @@
     });
   });
 
-  // 5. Presensi Harian: Jam real-time + Jeda + Tabs Metode + GPS + QR Auto-Refresh
+  // 5. Jam real-time + Jeda + Tabs Metode Presensi
   var clockEl = document.getElementById('live-clock');
   var pauseClockBtn = document.getElementById('pause-clock-btn');
   var clockPaused = false;
 
+  function tickClock() {
+    if (!clockEl || clockPaused) return;
+    var now = new Date();
+    var hh = String(now.getHours()).padStart(2, '0');
+    var mm = String(now.getMinutes()).padStart(2, '0');
+    var ss = String(now.getSeconds()).padStart(2, '0');
+    clockEl.textContent = hh + ':' + mm + ':' + ss;
+  }
+
   if (clockEl) {
-    setInterval(function () {
-      if (clockPaused) return;
-      var now = new Date();
-      var hh = String(now.getHours()).padStart(2, '0');
-      var mm = String(now.getMinutes()).padStart(2, '0');
-      var ss = String(now.getSeconds()).padStart(2, '0');
-      clockEl.textContent = hh + ':' + mm + ':' + ss;
-    }, 1000);
+    tickClock();
+    setInterval(tickClock, 1000);
   }
   if (pauseClockBtn) {
     pauseClockBtn.addEventListener('click', function () {
@@ -147,71 +150,157 @@
     });
   });
 
-  // GPS Simulasi & Geolocation Browser
+  // 6. Lokasi GPS Perangkat Asli + Haversine Visual
+  var gpsPanel = document.getElementById('panel-GPS');
   var latInput = document.getElementById('lat-input');
   var lonInput = document.getElementById('lon-input');
   var gpsDot = document.getElementById('gps-user-dot');
   var gpsStatus = document.getElementById('gps-status-text');
-  var gpsInBtn = document.getElementById('gps-in-btn');
-  var gpsOutBtn = document.getElementById('gps-out-btn');
-  var gpsBrowserBtn = document.getElementById('gps-browser-btn');
+  var gpsRefreshBtn = document.getElementById('gps-refresh-btn');
 
-  if (gpsInBtn && latInput && lonInput) {
-    gpsInBtn.addEventListener('click', function () {
-      var baseLat = parseFloat(gpsInBtn.getAttribute('data-lat'));
-      var baseLon = parseFloat(gpsInBtn.getAttribute('data-lon'));
-      latInput.value = (baseLat + 0.00025).toFixed(6);
-      lonInput.value = (baseLon + 0.00018).toFixed(6);
-      if (gpsDot) gpsDot.setAttribute('cx', '212');
-      if (gpsStatus) {
-        gpsStatus.textContent = 'Posisi simulasi di dalam radius kantor (~34m). Siap Check-In.';
-        gpsStatus.style.color = '#15803D';
-      }
-    });
+  function haversineMeters(lat1, lon1, lat2, lon2) {
+    var R = 6371000;
+    var toRad = function (deg) { return deg * Math.PI / 180; };
+    var dLat = toRad(lat2 - lat1);
+    var dLon = toRad(lon2 - lon1);
+    var a = Math.sin(dLat / 2) * Math.sin(dLat / 2)
+      + Math.cos(toRad(lat1)) * Math.cos(toRad(lat2))
+      * Math.sin(dLon / 2) * Math.sin(dLon / 2);
+    return Math.round(R * 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a)));
   }
 
-  if (gpsOutBtn && latInput && lonInput) {
-    gpsOutBtn.addEventListener('click', function () {
-      var baseLat = parseFloat(gpsOutBtn.getAttribute('data-lat'));
-      var baseLon = parseFloat(gpsOutBtn.getAttribute('data-lon'));
-      latInput.value = (baseLat + 0.0032).toFixed(6);
-      lonInput.value = (baseLon + 0.0032).toFixed(6);
-      if (gpsDot) gpsDot.setAttribute('cx', '345');
+  function requestRealLocation() {
+    if (!gpsPanel || !latInput || !lonInput) return;
+    if (!navigator.geolocation) {
       if (gpsStatus) {
-        gpsStatus.textContent = 'Posisi simulasi di luar radius kantor (~500m). Check-In akan ditolak.';
+        gpsStatus.textContent = 'Browser tidak mendukung GPS. Gunakan metode Kode QR atau WFH.';
         gpsStatus.style.color = '#BE123C';
       }
-    });
-  }
+      return;
+    }
+    if (gpsStatus) {
+      gpsStatus.textContent = 'Mengambil koordinat GPS perangkat...';
+      gpsStatus.style.color = 'var(--text-secondary)';
+    }
+    navigator.geolocation.getCurrentPosition(
+      function (pos) {
+        var lat = pos.coords.latitude;
+        var lon = pos.coords.longitude;
+        latInput.value = lat.toFixed(6);
+        lonInput.value = lon.toFixed(6);
 
-  if (gpsBrowserBtn && navigator.geolocation && latInput && lonInput) {
-    gpsBrowserBtn.addEventListener('click', function () {
-      if (gpsStatus) gpsStatus.textContent = 'Mengambil koordinat GPS perangkat...';
-      navigator.geolocation.getCurrentPosition(
-        function (pos) {
-          latInput.value = pos.coords.latitude.toFixed(6);
-          lonInput.value = pos.coords.longitude.toFixed(6);
-          if (gpsStatus) {
-            gpsStatus.textContent = 'Koordinat perangkat terdeteksi: ' + latInput.value + ', ' + lonInput.value;
-            gpsStatus.style.color = '#4E437D';
-          }
-        },
-        function () {
-          if (gpsStatus) {
-            gpsStatus.textContent = 'Izin lokasi ditolak browser. Gunakan tombol simulasi radius untuk demo.';
-            gpsStatus.style.color = '#BE123C';
-          }
+        var kLat = parseFloat(gpsPanel.getAttribute('data-kantor-lat'));
+        var kLon = parseFloat(gpsPanel.getAttribute('data-kantor-lon'));
+        var maxRadius = parseInt(gpsPanel.getAttribute('data-kantor-radius'), 10) || 100;
+        var dist = haversineMeters(lat, lon, kLat, kLon);
+        var inside = dist <= maxRadius;
+
+        if (gpsDot) {
+          gpsDot.style.opacity = '1';
+          gpsDot.setAttribute('cx', inside ? '212' : '335');
+          gpsDot.setAttribute('fill', inside ? '#15803D' : '#BE123C');
         }
-      );
-    });
+        if (gpsStatus) {
+          gpsStatus.textContent = inside
+            ? 'Dalam radius kantor (' + dist + 'm dari batas ' + maxRadius + 'm). Siap Check-In.'
+            : 'Di luar radius kantor (' + dist + 'm dari batas ' + maxRadius + 'm).';
+          gpsStatus.style.color = inside ? '#15803D' : '#BE123C';
+        }
+      },
+      function () {
+        if (gpsStatus) {
+          gpsStatus.textContent = 'Izin lokasi GPS ditolak atau tidak tersedia. Aktifkan izin lokasi browser atau gunakan Kode QR / WFH.';
+          gpsStatus.style.color = '#BE123C';
+        }
+      },
+      { enableHighAccuracy: true, timeout: 10000 }
+    );
   }
 
-  // QR Dinamis Auto-Refresh (/api/qr/current)
+  if (gpsPanel) {
+    requestRealLocation();
+  }
+  if (gpsRefreshBtn) {
+    gpsRefreshBtn.addEventListener('click', requestRealLocation);
+  }
+
+  // 7. Pemindai Kamera QR (Karyawan) & Auto-Refresh Layar QR (Admin HR)
+  var qrScanBtn = document.getElementById('qr-scan-btn');
+  var qrStopScanBtn = document.getElementById('qr-stop-scan-btn');
+  var qrCamBox = document.getElementById('qr-camera-box');
+  var qrVideo = document.getElementById('qr-video');
+  var qrScanStatus = document.getElementById('qr-scan-status');
+  var qrInput = document.getElementById('qr-token-input');
+  var qrMediaStream = null;
+  var qrScanTimer = null;
+
+  function stopQrCamera() {
+    if (qrScanTimer) {
+      clearInterval(qrScanTimer);
+      qrScanTimer = null;
+    }
+    if (qrMediaStream) {
+      qrMediaStream.getTracks().forEach(function (t) { t.stop(); });
+      qrMediaStream = null;
+    }
+    if (qrCamBox) qrCamBox.classList.add('hidden');
+    if (qrStopScanBtn) qrStopScanBtn.classList.add('hidden');
+    if (qrScanBtn) qrScanBtn.classList.remove('hidden');
+  }
+
+  if (qrScanBtn && qrVideo) {
+    qrScanBtn.addEventListener('click', function () {
+      if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+        if (qrScanStatus) {
+          qrScanStatus.textContent = 'Kamera tidak tersedia di perangkat ini. Masukkan kode QR secara manual.';
+          qrScanStatus.classList.remove('hidden');
+        }
+        return;
+      }
+      navigator.mediaDevices.getUserMedia({ video: { facingMode: 'environment' } })
+        .then(function (stream) {
+          qrMediaStream = stream;
+          qrVideo.srcObject = stream;
+          qrVideo.play();
+          if (qrCamBox) qrCamBox.classList.remove('hidden');
+          if (qrStopScanBtn) qrStopScanBtn.classList.remove('hidden');
+          qrScanBtn.classList.add('hidden');
+
+          if ('BarcodeDetector' in window) {
+            var detector = new window.BarcodeDetector({ formats: ['qr_code'] });
+            if (qrScanStatus) {
+              qrScanStatus.textContent = 'Arahkan kamera ke layar kode QR kantor...';
+              qrScanStatus.classList.remove('hidden');
+            }
+            qrScanTimer = setInterval(function () {
+              detector.detect(qrVideo).then(function (codes) {
+                if (codes && codes.length > 0 && qrInput) {
+                  qrInput.value = codes[0].rawValue;
+                  if (qrScanStatus) qrScanStatus.textContent = 'Kode QR terdeteksi: ' + codes[0].rawValue;
+                  stopQrCamera();
+                }
+              }).catch(function () {});
+            }, 500);
+          } else if (qrScanStatus) {
+            qrScanStatus.textContent = 'Kamera aktif. Jika pemindaian otomatis tidak didukung browser, ketik kode yang terlihat pada kolom di bawah.';
+            qrScanStatus.classList.remove('hidden');
+          }
+        })
+        .catch(function () {
+          if (qrScanStatus) {
+            qrScanStatus.textContent = 'Izin kamera ditolak. Silakan masukkan kode QR secara manual.';
+            qrScanStatus.classList.remove('hidden');
+          }
+        });
+    });
+  }
+  if (qrStopScanBtn) {
+    qrStopScanBtn.addEventListener('click', stopQrCamera);
+  }
+
   var qrImg = document.getElementById('qr-image');
   var qrTokenBadge = document.getElementById('qr-token-text');
   var qrCountdown = document.getElementById('qr-countdown');
-  var qrCopyBtn = document.getElementById('qr-copy-btn');
-  var qrInput = document.getElementById('qr-token-input');
 
   function fetchLatestQr() {
     if (!qrImg) return;
@@ -222,7 +311,7 @@
         if (qrTokenBadge && data.token) qrTokenBadge.textContent = data.token;
         if (qrCountdown && typeof data.sisaDetik === 'number') qrCountdown.textContent = data.sisaDetik + ' detik';
       })
-      .catch(function () { /* tetap pakai kode terakhir */ });
+      .catch(function () {});
   }
 
   if (qrImg) {
@@ -237,20 +326,13 @@
     }, 1000);
   }
 
-  if (qrCopyBtn && qrTokenBadge && qrInput) {
-    qrCopyBtn.addEventListener('click', function () {
-      qrInput.value = qrTokenBadge.textContent.trim();
-      qrInput.focus();
-    });
-  }
-
-  // 6. Halaman Rekap: Simulasi Tunjangan & Potongan Real-Time (/api/simulasi-tunjangan)
+  // 8. Kalkulator Kebijakan Kehadiran (/api/simulasi-tunjangan)
   var simTipe = document.getElementById('sim-tipe');
   var simShift = document.getElementById('sim-shift');
   var simMenit = document.getElementById('sim-menit');
   var simMenitLabel = document.getElementById('sim-menit-label');
 
-  function updateSimulasiTunjangan() {
+  function updateKebijakanCalculator() {
     if (!simTipe || !simShift || !simMenit) return;
     var menit = simMenit.value;
     if (simMenitLabel) simMenitLabel.textContent = menit + ' menit';
@@ -272,25 +354,11 @@
       .catch(function () {});
   }
 
-  if (simTipe) simTipe.addEventListener('change', updateSimulasiTunjangan);
-  if (simShift) simShift.addEventListener('change', updateSimulasiTunjangan);
-  if (simMenit) simMenit.addEventListener('input', updateSimulasiTunjangan);
+  if (simTipe) simTipe.addEventListener('change', updateKebijakanCalculator);
+  if (simShift) simShift.addEventListener('change', updateKebijakanCalculator);
+  if (simMenit) simMenit.addEventListener('input', updateKebijakanCalculator);
 
-  // 7. Halaman Login: Quick Demo Buttons
-  document.querySelectorAll('.demo-login-btn').forEach(function (btn) {
-    btn.addEventListener('click', function () {
-      var emailField = document.getElementById('username');
-      var passField = document.getElementById('password');
-      var form = document.getElementById('login-form');
-      if (emailField && passField && form) {
-        emailField.value = btn.getAttribute('data-email');
-        passField.value = 'password123';
-        form.submit();
-      }
-    });
-  });
-
-  // 8. Pratinjau file saat upload foto profil
+  // 9. Pratinjau nama file saat upload foto profil
   var fileInput = document.getElementById('foto-upload-input');
   var fileNameLabel = document.getElementById('foto-upload-name');
   if (fileInput && fileNameLabel) {
