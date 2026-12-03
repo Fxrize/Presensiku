@@ -14,7 +14,7 @@ import org.springframework.transaction.annotation.Transactional;
 
 /**
  * Inisialisasi awal sistem saat database masih kosong:
- * membuat pengaturan kantor pusat dan satu akun Administrator HR pertama.
+ * mengatur lokasi Universitas Muhammadiyah Purwokerto dan satu akun Administrator HR pertama.
  */
 @Component
 public class DataSeeder implements CommandLineRunner {
@@ -39,12 +39,23 @@ public class DataSeeder implements CommandLineRunner {
     public void run(String... args) {
         if (kantorRepository.count() == 0) {
             kantorRepository.save(new PengaturanKantor(
-                    "Kantor Pusat Jakarta",
-                    "Jl. Jenderal Sudirman Kav. 52, Jakarta Selatan",
-                    -6.2246,
-                    106.8095,
-                    100
+                    "Universitas Muhammadiyah Purwokerto",
+                    "Jl. KH. Ahmad Dahlan, Dukuhwaluh, Kembaran, Banyumas, Jawa Tengah",
+                    -7.413761,
+                    109.272970,
+                    200
             ));
+        } else {
+            kantorRepository.findAll().stream().findFirst().ifPresent(k -> {
+                if ("Kantor Pusat Jakarta".equals(k.getNamaKantor())) {
+                    k.setNamaKantor("Universitas Muhammadiyah Purwokerto");
+                    k.setAlamat("Jl. KH. Ahmad Dahlan, Dukuhwaluh, Kembaran, Banyumas, Jawa Tengah");
+                    k.setLatitude(-7.413761);
+                    k.setLongitude(109.272970);
+                    k.setRadiusMeter(200);
+                    kantorRepository.save(k);
+                }
+            });
         }
 
         if (karyawanRepository.count() == 0) {

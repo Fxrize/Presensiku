@@ -25,6 +25,7 @@ import java.util.Map;
 @Service
 public class QrTokenService {
 
+    public static final String DUMMY_QR_CODE = "UMP-2026";
     private static final long WINDOW_SECONDS = 60L;
 
     private final Clock clock;
@@ -56,6 +57,9 @@ public class QrTokenService {
             return false;
         }
         String normalized = inputToken.trim().toUpperCase();
+        if (DUMMY_QR_CODE.equals(normalized)) {
+            return true;
+        }
         long currentWindow = clock.instant().getEpochSecond() / WINDOW_SECONDS;
         if (normalized.equals(computeTokenForWindow(currentWindow))) {
             return true;
@@ -66,11 +70,18 @@ public class QrTokenService {
     }
 
     public String getQrImageBase64() {
-        String token = getTokenAktif();
+        return encodeQrBase64(getTokenAktif());
+    }
+
+    public String getDummyQrImageBase64() {
+        return encodeQrBase64(DUMMY_QR_CODE);
+    }
+
+    private String encodeQrBase64(String content) {
         try {
             QRCodeWriter writer = new QRCodeWriter();
             BitMatrix matrix = writer.encode(
-                    token,
+                    content,
                     BarcodeFormat.QR_CODE,
                     200,
                     200,

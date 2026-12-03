@@ -72,7 +72,13 @@ public class PresensiService {
     public PengaturanKantor getPengaturanKantor() {
         return kantorRepository.findAll().stream().findFirst()
                 .orElseGet(() -> kantorRepository.save(
-                        new PengaturanKantor("Kantor Pusat Jakarta", "Jl. Jenderal Sudirman Kav. 52", -6.2246, 106.8095, 100)
+                        new PengaturanKantor(
+                                "Universitas Muhammadiyah Purwokerto",
+                                "Jl. KH. Ahmad Dahlan, Dukuhwaluh, Kembaran, Banyumas, Jawa Tengah",
+                                -7.413761,
+                                109.272970,
+                                200
+                        )
                 ));
     }
 

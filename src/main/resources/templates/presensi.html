@@ -10,10 +10,7 @@
     <div style="display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:12px">
       <div>
         <h2 style="margin:0 0 6px;font-size:16px;font-weight:700">Jam Kehadiran</h2>
-        <div style="display:flex;align-items:center;gap:12px">
-          <span id="live-clock" class="tabular-nums" style="font-size:34px;font-weight:800;line-height:1.1">08:00:00</span>
-          <button id="pause-clock-btn" type="button" class="btn btn-muted" style="min-height:38px;padding:6px 12px;font-size:12px">Jeda Jam</button>
-        </div>
+        <span id="live-clock" class="tabular-nums" style="font-size:34px;font-weight:800;line-height:1.1">08:00:00</span>
       </div>
       <div class="surface-muted" style="padding:10px 14px;font-size:12px;font-weight:700" th:text="${currentUser.tipeShift.label}">
         Shift Reguler
@@ -97,26 +94,34 @@
         </div>
       </div>
 
-      <!-- Panel QR (Pindai dari Layar Kantor / Input Manual) -->
+      <!-- Panel QR (QR Dummy Siap Pindai / Input) -->
       <div id="panel-QR" class="surface-muted hidden" style="padding:16px;display:flex;flex-direction:column;gap:12px">
-        <p style="margin:0;font-size:12px;color:var(--text-secondary)">
-          Pindai atau masukkan kode QR yang ditampilkan di layar presensi kantor.
-        </p>
-        <div style="display:flex;flex-wrap:wrap;gap:8px">
-          <button id="qr-scan-btn" type="button" class="btn btn-primary" style="min-height:40px;font-size:12px">
-            Pindai Kamera QR
-          </button>
-          <button id="qr-stop-scan-btn" type="button" class="btn btn-muted hidden" style="min-height:40px;font-size:12px">
-            Tutup Kamera
-          </button>
+        <div style="display:flex;flex-wrap:wrap;align-items:center;gap:16px">
+          <img th:src="${qrDummyImage}" alt="Kode QR Presensi Kampus"
+               width="112" height="112" style="background:#FFFFFF;padding:6px;border-radius:10px;border:1px solid var(--border-subtle)" />
+          <div style="display:flex;flex-direction:column;gap:8px">
+            <div style="font-size:12px;color:var(--text-secondary)">Kode QR Kampus UMP:</div>
+            <strong id="qr-dummy-code" class="badge badge-plum tabular-nums" style="font-size:16px;width:fit-content" th:text="${qrDummyCode}">UMP-2026</strong>
+            <div style="display:flex;flex-wrap:wrap;gap:8px">
+              <button id="qr-use-dummy-btn" type="button" class="btn btn-primary" style="min-height:38px;padding:6px 12px;font-size:12px">
+                Pakai Kode Ini
+              </button>
+              <button id="qr-scan-btn" type="button" class="btn btn-muted" style="min-height:38px;padding:6px 12px;font-size:12px">
+                Pindai Kamera QR
+              </button>
+              <button id="qr-stop-scan-btn" type="button" class="btn btn-muted hidden" style="min-height:38px;padding:6px 12px;font-size:12px">
+                Tutup Kamera
+              </button>
+            </div>
+          </div>
         </div>
         <div id="qr-camera-box" class="hidden" style="border-radius:10px;overflow:hidden;border:1px solid var(--border-subtle);background:#000">
           <video id="qr-video" playsinline muted style="width:100%;max-height:220px;object-fit:cover;display:block"></video>
         </div>
         <p id="qr-scan-status" class="hidden" style="margin:0;font-size:12px;font-weight:600;color:var(--text-secondary)"></p>
         <div>
-          <label for="qr-token-input" class="form-label">Kode QR Kantor</label>
-          <input id="qr-token-input" name="qrToken" type="text" placeholder="Masukkan kode QR, misal PK-1234" class="form-control" />
+          <label for="qr-token-input" class="form-label">Kode QR</label>
+          <input id="qr-token-input" name="qrToken" type="text" th:value="${qrDummyCode}" placeholder="Masukkan kode QR" class="form-control" />
         </div>
       </div>
 

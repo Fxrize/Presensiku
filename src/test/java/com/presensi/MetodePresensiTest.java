@@ -53,6 +53,10 @@ class MetodePresensiTest {
         HasilVerifikasi sukses = qr.verifikasi(new PermintaanPresensi(null, null, tokenAktif, null, null), tetap, kantor);
         assertTrue(sukses.valid());
 
+        HasilVerifikasi dummySukses = qr.verifikasi(new PermintaanPresensi(null, null, QrTokenService.DUMMY_QR_CODE, null, null), tetap, kantor);
+        assertTrue(dummySukses.valid());
+        assertTrue(qrService.getDummyQrImageBase64().startsWith("data:image/png;base64,"));
+
         HasilVerifikasi gagal = qr.verifikasi(new PermintaanPresensi(null, null, "PK-0000", null, null), tetap, kantor);
         assertFalse(gagal.valid());
     }

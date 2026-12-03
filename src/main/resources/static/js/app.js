@@ -108,13 +108,11 @@
     });
   });
 
-  // 5. Jam real-time + Jeda + Tabs Metode Presensi
+  // 5. Jam real-time + Tabs Metode Presensi
   var clockEl = document.getElementById('live-clock');
-  var pauseClockBtn = document.getElementById('pause-clock-btn');
-  var clockPaused = false;
 
   function tickClock() {
-    if (!clockEl || clockPaused) return;
+    if (!clockEl) return;
     var now = new Date();
     var hh = String(now.getHours()).padStart(2, '0');
     var mm = String(now.getMinutes()).padStart(2, '0');
@@ -125,12 +123,6 @@
   if (clockEl) {
     tickClock();
     setInterval(tickClock, 1000);
-  }
-  if (pauseClockBtn) {
-    pauseClockBtn.addEventListener('click', function () {
-      clockPaused = !clockPaused;
-      pauseClockBtn.textContent = clockPaused ? 'Lanjutkan Jam' : 'Jeda Jam';
-    });
   }
 
   var metodeInput = document.getElementById('metode-input');
@@ -227,12 +219,21 @@
   // 7. Pemindai Kamera QR (Karyawan) & Auto-Refresh Layar QR (Admin HR)
   var qrScanBtn = document.getElementById('qr-scan-btn');
   var qrStopScanBtn = document.getElementById('qr-stop-scan-btn');
+  var qrUseDummyBtn = document.getElementById('qr-use-dummy-btn');
+  var qrDummyCode = document.getElementById('qr-dummy-code');
   var qrCamBox = document.getElementById('qr-camera-box');
   var qrVideo = document.getElementById('qr-video');
   var qrScanStatus = document.getElementById('qr-scan-status');
   var qrInput = document.getElementById('qr-token-input');
   var qrMediaStream = null;
   var qrScanTimer = null;
+
+  if (qrUseDummyBtn && qrDummyCode && qrInput) {
+    qrUseDummyBtn.addEventListener('click', function () {
+      qrInput.value = qrDummyCode.textContent.trim();
+      qrInput.focus();
+    });
+  }
 
   function stopQrCamera() {
     if (qrScanTimer) {
