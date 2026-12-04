@@ -130,7 +130,8 @@ public class PresensiService {
                 "CHECK_IN",
                 karyawan.getNama() + " Check-In " + tipeMetode.getLabel() + " pukul " + sekarang.format(JAM_FMT)
                         + " (" + evaluasi.status().getLabel() + ").",
-                sekarang
+                sekarang,
+                karyawan.getId()
         ));
         return saved;
     }
@@ -156,7 +157,8 @@ public class PresensiService {
                 "CHECK_OUT",
                 karyawan.getNama() + " Check-Out pukul " + sekarang.format(JAM_FMT)
                         + (lembur > 0 ? " (lembur " + lembur + " menit)." : "."),
-                sekarang
+                sekarang,
+                karyawan.getId()
         ));
         return saved;
     }
@@ -197,7 +199,8 @@ public class PresensiService {
                 admin.getNama(),
                 "KOREKSI_ADMIN",
                 admin.getNama() + " mengoreksi presensi " + target.getNama() + " (" + tanggal + "): " + alasan.trim(),
-                LocalDateTime.now(clock)
+                LocalDateTime.now(clock),
+                target.getId()
         ));
         return saved;
     }

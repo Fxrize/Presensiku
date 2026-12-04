@@ -29,14 +29,22 @@ public class AuditLog {
     @Column(nullable = false)
     private LocalDateTime waktu;
 
+    @Column(name = "target_karyawan_id")
+    private Long targetKaryawanId;
+
     public AuditLog() {
     }
 
     public AuditLog(String aktor, String aksi, String ringkasan, LocalDateTime waktu) {
+        this(aktor, aksi, ringkasan, waktu, null);
+    }
+
+    public AuditLog(String aktor, String aksi, String ringkasan, LocalDateTime waktu, Long targetKaryawanId) {
         this.aktor = aktor;
         this.aksi = aksi;
         this.ringkasan = ringkasan;
         this.waktu = waktu;
+        this.targetKaryawanId = targetKaryawanId;
     }
 
     public Long getId() {
@@ -77,5 +85,13 @@ public class AuditLog {
 
     public void setWaktu(LocalDateTime waktu) {
         this.waktu = waktu;
+    }
+
+    public Long getTargetKaryawanId() {
+        return targetKaryawanId;
+    }
+
+    public void setTargetKaryawanId(Long targetKaryawanId) {
+        this.targetKaryawanId = targetKaryawanId;
     }
 }

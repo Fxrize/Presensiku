@@ -111,7 +111,8 @@ public class KaryawanService {
                 admin.getNama(),
                 "UBAH_STATUS_AKUN",
                 admin.getNama() + " mengubah status " + k.getNama() + " menjadi " + (k.isAktif() ? "Aktif" : "Nonaktif") + ".",
-                LocalDateTime.now(clock)
+                LocalDateTime.now(clock),
+                k.getId()
         ));
     }
 
@@ -179,7 +180,8 @@ public class KaryawanService {
                 user.getNama(),
                 "UBAH_SANDI",
                 user.getNama() + " memperbarui kata sandi akun.",
-                LocalDateTime.now(clock)
+                LocalDateTime.now(clock),
+                user.getId()
         ));
     }
 }

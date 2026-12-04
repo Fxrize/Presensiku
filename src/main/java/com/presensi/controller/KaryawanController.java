@@ -57,7 +57,7 @@ public class KaryawanController {
     }
 
     @PostMapping("/karyawan/tambah")
-    public String tambahKaryawan(@ModelAttribute("currentUser") Karyawan currentUser,
+    public String tambahKaryawan(@ModelAttribute(name = "currentUser", binding = false) Karyawan currentUser,
                                  @RequestParam String tipeKaryawan,
                                  @RequestParam String nip,
                                  @RequestParam String nama,
@@ -79,7 +79,7 @@ public class KaryawanController {
 
     @PostMapping("/karyawan/{id}/toggle-aktif")
     public String toggleAktif(@PathVariable Long id,
-                              @ModelAttribute("currentUser") Karyawan currentUser,
+                              @ModelAttribute(name = "currentUser", binding = false) Karyawan currentUser,
                               RedirectAttributes ra) {
         try {
             karyawanService.toggleAktif(id, currentUser);
@@ -91,7 +91,7 @@ public class KaryawanController {
     }
 
     @PostMapping("/karyawan/koreksi-presensi")
-    public String koreksiPresensi(@ModelAttribute("currentUser") Karyawan currentUser,
+    public String koreksiPresensi(@ModelAttribute(name = "currentUser", binding = false) Karyawan currentUser,
                                   @RequestParam Long karyawanId,
                                   @RequestParam @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate tanggal,
                                   @RequestParam @DateTimeFormat(iso = DateTimeFormat.ISO.TIME) LocalTime jamMasuk,

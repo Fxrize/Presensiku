@@ -14,4 +14,6 @@ public interface PengajuanCutiRepository extends JpaRepository<PengajuanCuti, Lo
     List<PengajuanCuti> findByKaryawanOrderByDibuatPadaDesc(Karyawan karyawan);
 
     long countByStatus(StatusPengajuan status);
+
+    long countByKaryawanAndStatus(Karyawan karyawan, StatusPengajuan status);
 }

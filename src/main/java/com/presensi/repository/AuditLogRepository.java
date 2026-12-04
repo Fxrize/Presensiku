@@ -8,4 +8,6 @@ import java.util.List;
 public interface AuditLogRepository extends JpaRepository<AuditLog, Long> {
 
     List<AuditLog> findTop20ByOrderByWaktuDesc();
+
+    List<AuditLog> findTop10ByTargetKaryawanIdOrderByWaktuDesc(Long targetKaryawanId);
 }

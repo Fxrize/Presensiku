@@ -84,7 +84,8 @@ public class CutiService {
                 karyawan.getNama(),
                 "AJUKAN_CUTI",
                 karyawan.getNama() + " mengajukan " + jenis.getLabel() + " (" + jumlahHari + " hari).",
-                LocalDateTime.now(clock)
+                LocalDateTime.now(clock),
+                karyawan.getId()
         ));
         return saved;
     }
@@ -137,7 +138,8 @@ public class CutiService {
                 admin.getNama(),
                 "SETUJUI_CUTI",
                 admin.getNama() + " menyetujui " + cuti.getJenis().getLabel() + " milik " + pemohon.getNama() + ".",
-                LocalDateTime.now(clock)
+                LocalDateTime.now(clock),
+                pemohon.getId()
         ));
     }
 
@@ -158,7 +160,8 @@ public class CutiService {
                 admin.getNama(),
                 "TOLAK_CUTI",
                 admin.getNama() + " menolak " + cuti.getJenis().getLabel() + " milik " + cuti.getKaryawan().getNama() + ".",
-                LocalDateTime.now(clock)
+                LocalDateTime.now(clock),
+                cuti.getKaryawan().getId()
         ));
     }
 }
