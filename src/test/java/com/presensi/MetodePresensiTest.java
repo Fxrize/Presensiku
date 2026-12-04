@@ -48,24 +48,32 @@ class MetodePresensiTest {
     void testQrDinamisValidDanTidakValid() {
         Clock fixedClock = Clock.fixed(Instant.parse("2026-12-02T01:00:00Z"), ZoneId.of("Asia/Jakarta"));
         QrTokenService qrService = new QrTokenService(fixedClock);
-        MetodePresensi qr = new PresensiQrDinamis(qrService);
+        MetodePresensi qr = new PresensiQrDinamis(qrService, new PresensiGpsGeofence());
 
         String tokenAktif = qrService.getTokenAktif();
         assertTrue(qrService.getQrImageBase64().startsWith("data:image/png;base64,"));
 
-        HasilVerifikasi sukses = qr.verifikasi(new PermintaanPresensi(null, null, tokenAktif, null, null), tetap, kantor);
+        // Dalam radius + QR dinamis aktif -> valid
+        HasilVerifikasi sukses = qr.verifikasi(new PermintaanPresensi(-6.2248, 106.8096, tokenAktif, null, null), tetap, kantor);
         assertTrue(sukses.valid());
 
-        HasilVerifikasi dummySukses = qr.verifikasi(new PermintaanPresensi(null, null, QrTokenService.DUMMY_QR_CODE, null, null), tetap, kantor);
+        // Dalam radius + QR UMP-2026 -> valid
+        HasilVerifikasi dummySukses = qr.verifikasi(new PermintaanPresensi(-6.2248, 106.8096, QrTokenService.DUMMY_QR_CODE, null, null), tetap, kantor);
         assertTrue(dummySukses.valid());
+
+        // Di luar radius atau tanpa GPS meski QR benar -> ditolak
+        assertFalse(qr.verifikasi(new PermintaanPresensi(-6.2300, 106.8150, QrTokenService.DUMMY_QR_CODE, null, null), tetap, kantor).valid());
+        assertFalse(qr.verifikasi(new PermintaanPresensi(null, null, QrTokenService.DUMMY_QR_CODE, null, null), tetap, kantor).valid());
+
+        // Dekoder gambar ZXing tetap teruji untuk fallback kamera
         String dummyDataUri = qrService.getDummyQrImageBase64();
         assertTrue(dummyDataUri.startsWith("data:image/png;base64,"));
-
         byte[] pngBytes = Base64.getDecoder().decode(dummyDataUri.substring("data:image/png;base64,".length()));
         assertEquals(Optional.of(QrTokenService.DUMMY_QR_CODE), qrService.decodeQrImage(pngBytes));
         assertTrue(qrService.decodeQrImage("bukan-gambar".getBytes()).isEmpty());
 
-        HasilVerifikasi gagal = qr.verifikasi(new PermintaanPresensi(null, null, "PK-0000", null, null), tetap, kantor);
+        // Dalam radius + QR salah -> ditolak
+        HasilVerifikasi gagal = qr.verifikasi(new PermintaanPresensi(-6.2248, 106.8096, "PK-0000", null, null), tetap, kantor);
         assertFalse(gagal.valid());
     }
 

@@ -135,7 +135,7 @@
         t.classList.toggle('active', isActive);
         t.setAttribute('aria-selected', isActive ? 'true' : 'false');
       });
-      ['GPS', 'QR', 'WFH'].forEach(function (m) {
+      ['QR', 'WFH'].forEach(function (m) {
         var panel = document.getElementById('panel-' + m);
         if (panel) panel.classList.toggle('hidden', m !== selected);
       });
@@ -146,7 +146,7 @@
   });
 
   // 6. Lokasi GPS Perangkat Asli + Haversine Visual
-  var gpsPanel = document.getElementById('panel-GPS');
+  var gpsPanel = document.getElementById('panel-QR');
   var latInput = document.getElementById('lat-input');
   var lonInput = document.getElementById('lon-input');
   var gpsDot = document.getElementById('gps-user-dot');
@@ -168,7 +168,7 @@
     if (!gpsPanel || !latInput || !lonInput) return;
     if (!navigator.geolocation) {
       if (gpsStatus) {
-        gpsStatus.textContent = 'Browser tidak mendukung GPS. Gunakan metode Kode QR atau WFH.';
+        gpsStatus.textContent = 'Browser tidak mendukung GPS. Aktifkan layanan lokasi perangkat atau gunakan metode WFH jika diizinkan.';
         gpsStatus.style.color = '#BE123C';
       }
       return;
@@ -204,7 +204,7 @@
       },
       function () {
         if (gpsStatus) {
-          gpsStatus.textContent = 'Izin lokasi GPS ditolak atau tidak tersedia. Aktifkan izin lokasi browser atau gunakan Kode QR / WFH.';
+          gpsStatus.textContent = 'Izin lokasi GPS ditolak atau tidak tersedia. Aktifkan izin lokasi browser untuk presensi di lokasi kampus.';
           gpsStatus.style.color = '#BE123C';
         }
       },
@@ -219,11 +219,9 @@
     gpsRefreshBtn.addEventListener('click', requestRealLocation);
   }
 
-  // 7. Pemindai Kamera QR (Karyawan), Unggah Gambar QR & Auto-Refresh Layar QR (Admin HR)
+  // 7. Pemindai Kamera QR (Karyawan) & Auto-Refresh Layar QR (Admin HR)
   var qrScanBtn = document.getElementById('qr-scan-btn');
   var qrStopScanBtn = document.getElementById('qr-stop-scan-btn');
-  var qrUploadBtn = document.getElementById('qr-upload-btn');
-  var qrFileInput = document.getElementById('qr-file-input');
   var qrCamBox = document.getElementById('qr-camera-box');
   var qrVideo = document.getElementById('qr-video');
   var qrScanStatus = document.getElementById('qr-scan-status');
@@ -287,7 +285,7 @@
   if (qrScanBtn && qrVideo) {
     qrScanBtn.addEventListener('click', function () {
       if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
-        setQrStatus('Kamera tidak tersedia di perangkat ini. Unggah gambar QR atau ketik kode secara manual.', 'error');
+        setQrStatus('Kamera tidak tersedia di perangkat ini. Silakan ketik kode QR secara manual.', 'error');
         return;
       }
       navigator.mediaDevices.getUserMedia({ video: { facingMode: 'environment' } })
@@ -352,37 +350,12 @@
           }
         })
         .catch(function () {
-          setQrStatus('Izin kamera ditolak. Silakan unggah gambar QR atau masukkan kode secara manual.', 'error');
+          setQrStatus('Izin kamera ditolak. Silakan ketik kode QR secara manual.', 'error');
         });
     });
   }
   if (qrStopScanBtn) {
     qrStopScanBtn.addEventListener('click', stopQrCamera);
-  }
-  if (qrUploadBtn && qrFileInput) {
-    qrUploadBtn.addEventListener('click', function () {
-      qrFileInput.click();
-    });
-    qrFileInput.addEventListener('change', function () {
-      if (!qrFileInput.files || !qrFileInput.files[0]) return;
-      var file = qrFileInput.files[0];
-      setQrStatus('Memindai gambar QR...', 'info');
-      decodeQrBlob(file, file.name)
-        .then(function (data) {
-          if (data && data.found && data.code && qrInput) {
-            qrInput.value = data.code;
-            setQrStatus('Kode QR terdeteksi: ' + data.code, 'success');
-          } else {
-            setQrStatus((data && data.message) || 'Kode QR tidak terbaca pada gambar tersebut.', 'error');
-          }
-        })
-        .catch(function () {
-          setQrStatus('Gagal memindai gambar QR. Pastikan file berupa gambar JPG atau PNG.', 'error');
-        })
-        .finally(function () {
-          qrFileInput.value = '';
-        });
-    });
   }
 
   var qrImg = document.getElementById('qr-image');

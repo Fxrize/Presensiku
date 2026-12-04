@@ -2,7 +2,7 @@ package com.presensi.domain.enums;
 
 public enum TipeMetodePresensi {
     GPS("Lokasi GPS"),
-    QR("Kode QR"),
+    QR("Lokasi GPS & QR"),
     WFH("WFH"),
     MANUAL_ADMIN("Koreksi Admin");
 

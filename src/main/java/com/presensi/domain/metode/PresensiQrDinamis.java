@@ -9,9 +9,11 @@ import org.springframework.stereotype.Component;
 public class PresensiQrDinamis implements MetodePresensi {
 
     private final QrTokenService qrTokenService;
+    private final PresensiGpsGeofence gpsGeofence;
 
-    public PresensiQrDinamis(QrTokenService qrTokenService) {
+    public PresensiQrDinamis(QrTokenService qrTokenService, PresensiGpsGeofence gpsGeofence) {
         this.qrTokenService = qrTokenService;
+        this.gpsGeofence = gpsGeofence;
     }
 
     @Override
@@ -21,21 +23,25 @@ public class PresensiQrDinamis implements MetodePresensi {
 
     @Override
     public String getLabelTampilan() {
-        return "Kode QR";
+        return "Lokasi GPS & QR";
     }
 
     @Override
     public HasilVerifikasi verifikasi(PermintaanPresensi req, Karyawan karyawan, PengaturanKantor kantor) {
+        HasilVerifikasi hasilGps = gpsGeofence.verifikasi(req, karyawan, kantor);
+        if (!hasilGps.valid()) {
+            return hasilGps;
+        }
         if (!qrTokenService.isValid(req.qrToken())) {
             return HasilVerifikasi.gagal(
-                    "Kode QR tidak valid atau sudah kedaluwarsa. Periksa kode QR terbaru di layar.",
-                    null
+                    "Kode QR tidak valid atau sudah kedaluwarsa. Pindai ulang kode QR kampus.",
+                    hasilGps.jarakMeter()
             );
         }
         return HasilVerifikasi.sukses(
-                "Kode QR terverifikasi.",
-                0,
-                kantor.getNamaKantor() + " (QR)"
+                "Lokasi GPS (" + hasilGps.jarakMeter() + "m) dan Kode QR terverifikasi.",
+                hasilGps.jarakMeter(),
+                kantor.getNamaKantor() + " (" + hasilGps.jarakMeter() + "m, QR)"
         );
     }
 }

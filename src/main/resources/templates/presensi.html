@@ -55,21 +55,20 @@
 
     <!-- Form Check-In (Jika belum absen hari ini) -->
     <form th:if="${presensiHariIni == null}" th:action="@{/presensi/check-in}" method="post" style="display:flex;flex-direction:column;gap:16px">
-      <input id="metode-input" type="hidden" name="metode" value="GPS" />
+      <input id="metode-input" type="hidden" name="metode" value="QR" />
       <input id="lat-input" type="hidden" name="latitude" value="" />
       <input id="lon-input" type="hidden" name="longitude" value="" />
 
       <div>
         <div class="form-label">Metode Presensi</div>
         <div class="tab-group" role="tablist" aria-label="Pilih metode presensi">
-          <button type="button" role="tab" aria-selected="true" data-method="GPS" class="tab-btn active">Lokasi GPS</button>
-          <button type="button" role="tab" aria-selected="false" data-method="QR" class="tab-btn">Kode QR</button>
+          <button type="button" role="tab" aria-selected="true" data-method="QR" class="tab-btn active">Lokasi &amp; Kode QR</button>
           <button type="button" role="tab" aria-selected="false" data-method="WFH" class="tab-btn">WFH</button>
         </div>
       </div>
 
-      <!-- Panel GPS Asli -->
-      <div id="panel-GPS"
+      <!-- Panel Gabungan: Lokasi GPS + Kode QR -->
+      <div id="panel-QR"
            th:attr="data-kantor-lat=${kantor.latitude},data-kantor-lon=${kantor.longitude},data-kantor-radius=${kantor.radiusMeter}"
            style="display:flex;flex-direction:column;gap:12px">
         <div class="surface-muted" style="padding:12px">
@@ -92,32 +91,27 @@
             Lokasi acuan
           </p>
         </div>
-      </div>
 
-      <!-- Panel QR (Kamera / Unggah Gambar / Input Manual) -->
-      <div id="panel-QR" class="surface-muted hidden" style="padding:16px;display:flex;flex-direction:column;gap:12px">
-        <p style="margin:0;font-size:13px;color:var(--text-secondary)">
-          Pindai kode QR presensi kampus menggunakan kamera, unggah gambar QR, atau masukkan kode secara manual.
-        </p>
-        <div style="display:flex;flex-wrap:wrap;gap:8px">
-          <button id="qr-scan-btn" type="button" class="btn btn-primary" style="min-height:40px;padding:8px 14px;font-size:13px">
-            Pindai Kamera QR
-          </button>
-          <button id="qr-stop-scan-btn" type="button" class="btn btn-muted hidden" style="min-height:40px;padding:8px 14px;font-size:13px">
-            Tutup Kamera
-          </button>
-          <button id="qr-upload-btn" type="button" class="btn btn-muted" style="min-height:40px;padding:8px 14px;font-size:13px">
-            Unggah Gambar QR
-          </button>
-          <input id="qr-file-input" type="file" accept="image/*" class="hidden" />
-        </div>
-        <div id="qr-camera-box" class="hidden" style="border-radius:10px;overflow:hidden;border:1px solid var(--border-subtle);background:#000">
-          <video id="qr-video" playsinline muted style="width:100%;max-height:220px;object-fit:cover;display:block"></video>
-        </div>
-        <p id="qr-scan-status" class="hidden" style="margin:0;font-size:12px;font-weight:600;color:var(--text-secondary)"></p>
-        <div>
-          <label for="qr-token-input" class="form-label">Kode QR</label>
-          <input id="qr-token-input" name="qrToken" type="text" placeholder="Pindai QR atau ketik kode" class="form-control" />
+        <div class="surface-muted" style="padding:16px;display:flex;flex-direction:column;gap:12px">
+          <p style="margin:0;font-size:13px;color:var(--text-secondary)">
+            Pindai kode QR kampus menggunakan kamera atau ketik kode pada kolom di bawah.
+          </p>
+          <div style="display:flex;flex-wrap:wrap;gap:8px">
+            <button id="qr-scan-btn" type="button" class="btn btn-primary" style="min-height:40px;padding:8px 14px;font-size:13px">
+              Pindai Kamera QR
+            </button>
+            <button id="qr-stop-scan-btn" type="button" class="btn btn-muted hidden" style="min-height:40px;padding:8px 14px;font-size:13px">
+              Tutup Kamera
+            </button>
+          </div>
+          <div id="qr-camera-box" class="hidden" style="border-radius:10px;overflow:hidden;border:1px solid var(--border-subtle);background:#000">
+            <video id="qr-video" playsinline muted style="width:100%;max-height:220px;object-fit:cover;display:block"></video>
+          </div>
+          <p id="qr-scan-status" class="hidden" style="margin:0;font-size:12px;font-weight:600;color:var(--text-secondary)"></p>
+          <div>
+            <label for="qr-token-input" class="form-label">Kode QR</label>
+            <input id="qr-token-input" name="qrToken" type="text" placeholder="Pindai QR atau ketik kode" class="form-control" />
+          </div>
         </div>
       </div>
 
