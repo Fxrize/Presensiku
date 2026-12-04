@@ -1,15 +1,25 @@
 package com.presensi.domain.metode;
 
 import com.google.zxing.BarcodeFormat;
+import com.google.zxing.BinaryBitmap;
+import com.google.zxing.DecodeHintType;
 import com.google.zxing.EncodeHintType;
+import com.google.zxing.MultiFormatReader;
+import com.google.zxing.ReaderException;
+import com.google.zxing.Result;
 import com.google.zxing.WriterException;
+import com.google.zxing.client.j2se.BufferedImageLuminanceSource;
 import com.google.zxing.client.j2se.MatrixToImageWriter;
 import com.google.zxing.common.BitMatrix;
+import com.google.zxing.common.HybridBinarizer;
 import com.google.zxing.qrcode.QRCodeWriter;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;
 
+import javax.imageio.ImageIO;
+import java.awt.image.BufferedImage;
+import java.io.ByteArrayInputStream;
 import java.io.ByteArrayOutputStream;
 import java.io.IOException;
 import java.nio.charset.StandardCharsets;
@@ -17,7 +27,9 @@ import java.security.MessageDigest;
 import java.security.NoSuchAlgorithmException;
 import java.time.Clock;
 import java.util.Base64;
+import java.util.List;
 import java.util.Map;
+import java.util.Optional;
 
 /**
  * Mengelola token QR dinamis yang berotasi setiap 60 detik beserta gambar PNG Base64 (ZXing).
@@ -75,6 +87,34 @@ public class QrTokenService {
 
     public String getDummyQrImageBase64() {
         return encodeQrBase64(DUMMY_QR_CODE);
+    }
+
+    /**
+     * Membaca teks kode QR dari bytes gambar (JPG/PNG) menggunakan ZXing.
+     */
+    public Optional<String> decodeQrImage(byte[] imageBytes) {
+        if (imageBytes == null || imageBytes.length == 0) {
+            return Optional.empty();
+        }
+        try {
+            BufferedImage image = ImageIO.read(new ByteArrayInputStream(imageBytes));
+            if (image == null) {
+                return Optional.empty();
+            }
+            BinaryBitmap bitmap = new BinaryBitmap(new HybridBinarizer(new BufferedImageLuminanceSource(image)));
+            Map<DecodeHintType, Object> hints = Map.of(
+                    DecodeHintType.POSSIBLE_FORMATS, List.of(BarcodeFormat.QR_CODE),
+                    DecodeHintType.TRY_HARDER, Boolean.TRUE
+            );
+            Result result = new MultiFormatReader().decode(bitmap, hints);
+            String text = result.getText();
+            if (text == null || text.isBlank()) {
+                return Optional.empty();
+            }
+            return Optional.of(text.trim());
+        } catch (ReaderException | IOException e) {
+            return Optional.empty();
+        }
     }
 
     private String encodeQrBase64(String content) {

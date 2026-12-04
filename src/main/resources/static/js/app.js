@@ -139,6 +139,9 @@
         var panel = document.getElementById('panel-' + m);
         if (panel) panel.classList.toggle('hidden', m !== selected);
       });
+      if (selected !== 'QR') {
+        stopQrCamera();
+      }
     });
   });
 
@@ -216,22 +219,54 @@
     gpsRefreshBtn.addEventListener('click', requestRealLocation);
   }
 
-  // 7. Pemindai Kamera QR (Karyawan) & Auto-Refresh Layar QR (Admin HR)
+  // 7. Pemindai Kamera QR (Karyawan), Unggah Gambar QR & Auto-Refresh Layar QR (Admin HR)
   var qrScanBtn = document.getElementById('qr-scan-btn');
   var qrStopScanBtn = document.getElementById('qr-stop-scan-btn');
-  var qrUseDummyBtn = document.getElementById('qr-use-dummy-btn');
-  var qrDummyCode = document.getElementById('qr-dummy-code');
+  var qrUploadBtn = document.getElementById('qr-upload-btn');
+  var qrFileInput = document.getElementById('qr-file-input');
   var qrCamBox = document.getElementById('qr-camera-box');
   var qrVideo = document.getElementById('qr-video');
   var qrScanStatus = document.getElementById('qr-scan-status');
   var qrInput = document.getElementById('qr-token-input');
   var qrMediaStream = null;
   var qrScanTimer = null;
+  var qrCanvas = null;
 
-  if (qrUseDummyBtn && qrDummyCode && qrInput) {
-    qrUseDummyBtn.addEventListener('click', function () {
-      qrInput.value = qrDummyCode.textContent.trim();
-      qrInput.focus();
+  function setQrStatus(message, tone) {
+    if (!qrScanStatus) return;
+    qrScanStatus.textContent = message;
+    qrScanStatus.classList.remove('hidden');
+    if (tone === 'success') {
+      qrScanStatus.style.color = '#15803D';
+    } else if (tone === 'error') {
+      qrScanStatus.style.color = '#BE123C';
+    } else {
+      qrScanStatus.style.color = 'var(--text-secondary)';
+    }
+  }
+
+  function getCsrfToken() {
+    var input = document.querySelector('input[name="_csrf"]');
+    return input ? input.value : '';
+  }
+
+  function decodeQrBlob(blob, filename) {
+    var formData = new FormData();
+    formData.append('file', blob, filename || 'qr.jpg');
+    var headers = {};
+    var csrfToken = getCsrfToken();
+    if (csrfToken) {
+      headers['X-CSRF-TOKEN'] = csrfToken;
+    }
+    return fetch('/api/qr/decode', {
+      method: 'POST',
+      headers: headers,
+      body: formData
+    }).then(function (res) {
+      if (!res.ok) {
+        throw new Error('HTTP ' + res.status);
+      }
+      return res.json();
     });
   }
 
@@ -252,10 +287,7 @@
   if (qrScanBtn && qrVideo) {
     qrScanBtn.addEventListener('click', function () {
       if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
-        if (qrScanStatus) {
-          qrScanStatus.textContent = 'Kamera tidak tersedia di perangkat ini. Masukkan kode QR secara manual.';
-          qrScanStatus.classList.remove('hidden');
-        }
+        setQrStatus('Kamera tidak tersedia di perangkat ini. Unggah gambar QR atau ketik kode secara manual.', 'error');
         return;
       }
       navigator.mediaDevices.getUserMedia({ video: { facingMode: 'environment' } })
@@ -269,34 +301,88 @@
 
           if ('BarcodeDetector' in window) {
             var detector = new window.BarcodeDetector({ formats: ['qr_code'] });
-            if (qrScanStatus) {
-              qrScanStatus.textContent = 'Arahkan kamera ke layar kode QR kantor...';
-              qrScanStatus.classList.remove('hidden');
-            }
+            setQrStatus('Arahkan kamera ke gambar kode QR...', 'info');
             qrScanTimer = setInterval(function () {
               detector.detect(qrVideo).then(function (codes) {
                 if (codes && codes.length > 0 && qrInput) {
                   qrInput.value = codes[0].rawValue;
-                  if (qrScanStatus) qrScanStatus.textContent = 'Kode QR terdeteksi: ' + codes[0].rawValue;
+                  setQrStatus('Kode QR terdeteksi: ' + codes[0].rawValue, 'success');
                   stopQrCamera();
                 }
               }).catch(function () {});
             }, 500);
-          } else if (qrScanStatus) {
-            qrScanStatus.textContent = 'Kamera aktif. Jika pemindaian otomatis tidak didukung browser, ketik kode yang terlihat pada kolom di bawah.';
-            qrScanStatus.classList.remove('hidden');
+          } else {
+            var inFlight = false;
+            setQrStatus('Arahkan kamera ke gambar kode QR...', 'info');
+            qrScanTimer = setInterval(function () {
+              if (inFlight || qrVideo.readyState < 2 || !qrVideo.videoWidth || !qrVideo.videoHeight) {
+                return;
+              }
+              if (!qrCanvas) {
+                qrCanvas = document.createElement('canvas');
+              }
+              var maxWidth = 640;
+              var scale = qrVideo.videoWidth > maxWidth ? (maxWidth / qrVideo.videoWidth) : 1;
+              qrCanvas.width = Math.round(qrVideo.videoWidth * scale);
+              qrCanvas.height = Math.round(qrVideo.videoHeight * scale);
+              var ctx = qrCanvas.getContext('2d');
+              if (!ctx) return;
+              ctx.drawImage(qrVideo, 0, 0, qrCanvas.width, qrCanvas.height);
+
+              inFlight = true;
+              qrCanvas.toBlob(function (blob) {
+                if (!blob) {
+                  inFlight = false;
+                  return;
+                }
+                decodeQrBlob(blob, 'frame.jpg')
+                  .then(function (data) {
+                    if (data && data.found && data.code && qrInput) {
+                      qrInput.value = data.code;
+                      setQrStatus('Kode QR terdeteksi: ' + data.code, 'success');
+                      stopQrCamera();
+                    }
+                  })
+                  .catch(function () {})
+                  .finally(function () {
+                    inFlight = false;
+                  });
+              }, 'image/jpeg', 0.75);
+            }, 900);
           }
         })
         .catch(function () {
-          if (qrScanStatus) {
-            qrScanStatus.textContent = 'Izin kamera ditolak. Silakan masukkan kode QR secara manual.';
-            qrScanStatus.classList.remove('hidden');
-          }
+          setQrStatus('Izin kamera ditolak. Silakan unggah gambar QR atau masukkan kode secara manual.', 'error');
         });
     });
   }
   if (qrStopScanBtn) {
     qrStopScanBtn.addEventListener('click', stopQrCamera);
+  }
+  if (qrUploadBtn && qrFileInput) {
+    qrUploadBtn.addEventListener('click', function () {
+      qrFileInput.click();
+    });
+    qrFileInput.addEventListener('change', function () {
+      if (!qrFileInput.files || !qrFileInput.files[0]) return;
+      var file = qrFileInput.files[0];
+      setQrStatus('Memindai gambar QR...', 'info');
+      decodeQrBlob(file, file.name)
+        .then(function (data) {
+          if (data && data.found && data.code && qrInput) {
+            qrInput.value = data.code;
+            setQrStatus('Kode QR terdeteksi: ' + data.code, 'success');
+          } else {
+            setQrStatus((data && data.message) || 'Kode QR tidak terbaca pada gambar tersebut.', 'error');
+          }
+        })
+        .catch(function () {
+          setQrStatus('Gagal memindai gambar QR. Pastikan file berupa gambar JPG atau PNG.', 'error');
+        })
+        .finally(function () {
+          qrFileInput.value = '';
+        });
+    });
   }
 
   var qrImg = document.getElementById('qr-image');

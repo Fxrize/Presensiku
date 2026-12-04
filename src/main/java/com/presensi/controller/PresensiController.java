@@ -13,12 +13,18 @@ import org.springframework.web.bind.annotation.ModelAttribute;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.ResponseBody;
+import org.springframework.web.multipart.MultipartFile;
 import org.springframework.web.servlet.mvc.support.RedirectAttributes;
+
+import java.io.IOException;
 
 @Controller
 public class PresensiController {
 
     public record QrInfoDto(String token, int sisaDetik, String qrImageBase64) {
+    }
+
+    public record QrDecodeResponse(boolean found, String code, String message) {
     }
 
     private final PresensiService presensiService;
@@ -35,8 +41,6 @@ public class PresensiController {
         model.addAttribute("kantor", kantor);
         model.addAttribute("presensiHariIni", presensiService.getPresensiHariIni(currentUser).orElse(null));
         model.addAttribute("riwayatSaya", presensiService.getRiwayatSaya(currentUser));
-        model.addAttribute("qrDummyCode", QrTokenService.DUMMY_QR_CODE);
-        model.addAttribute("qrDummyImage", qrTokenService.getDummyQrImageBase64());
         return "presensi";
     }
 
@@ -80,5 +84,23 @@ public class PresensiController {
                 qrTokenService.getSisaDetik(),
                 qrTokenService.getQrImageBase64()
         );
+    }
+
+    @PostMapping("/api/qr/decode")
+    @ResponseBody
+    public QrDecodeResponse decodeQr(@RequestParam("file") MultipartFile file) {
+        if (file == null || file.isEmpty()) {
+            return new QrDecodeResponse(false, null, "Gambar QR tidak ditemukan.");
+        }
+        if (file.getSize() > 5L * 1024 * 1024) {
+            return new QrDecodeResponse(false, null, "Ukuran gambar maksimal 5 MB.");
+        }
+        try {
+            return qrTokenService.decodeQrImage(file.getBytes())
+                    .map(code -> new QrDecodeResponse(true, code, "Kode QR terdeteksi."))
+                    .orElseGet(() -> new QrDecodeResponse(false, null, "Kode QR tidak terbaca pada gambar."));
+        } catch (IOException e) {
+            return new QrDecodeResponse(false, null, "Gagal membaca file gambar.");
+        }
     }
 }

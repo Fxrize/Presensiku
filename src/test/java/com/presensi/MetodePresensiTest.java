@@ -19,7 +19,10 @@ import org.junit.jupiter.api.Test;
 import java.time.Clock;
 import java.time.Instant;
 import java.time.ZoneId;
+import java.util.Base64;
+import java.util.Optional;
 
+import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
@@ -55,7 +58,12 @@ class MetodePresensiTest {
 
         HasilVerifikasi dummySukses = qr.verifikasi(new PermintaanPresensi(null, null, QrTokenService.DUMMY_QR_CODE, null, null), tetap, kantor);
         assertTrue(dummySukses.valid());
-        assertTrue(qrService.getDummyQrImageBase64().startsWith("data:image/png;base64,"));
+        String dummyDataUri = qrService.getDummyQrImageBase64();
+        assertTrue(dummyDataUri.startsWith("data:image/png;base64,"));
+
+        byte[] pngBytes = Base64.getDecoder().decode(dummyDataUri.substring("data:image/png;base64,".length()));
+        assertEquals(Optional.of(QrTokenService.DUMMY_QR_CODE), qrService.decodeQrImage(pngBytes));
+        assertTrue(qrService.decodeQrImage("bukan-gambar".getBytes()).isEmpty());
 
         HasilVerifikasi gagal = qr.verifikasi(new PermintaanPresensi(null, null, "PK-0000", null, null), tetap, kantor);
         assertFalse(gagal.valid());
